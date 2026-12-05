@@ -1,0 +1,522 @@
+
+.find-gardeners-page {
+  min-height: 100vh;
+  background: #faf9f5;
+}
+
+.find-hero {
+  background: #174c36;
+  padding: 85px 24px 95px;
+  text-align: center;
+}
+
+.find-hero-content {
+  max-width: 760px;
+  margin: auto;
+}
+
+.find-eyebrow,
+.find-section-tag {
+  color: #b7cbb2;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.find-hero h1 {
+  color: white;
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(34px, 5vw, 54px);
+  line-height: 1.2;
+  margin: 18px 0;
+}
+
+.find-hero h1 span {
+  color: #b7cbb2;
+}
+
+.find-hero-content > p {
+  max-width: 570px;
+  margin: 0 auto;
+  color: #e0e9df;
+  font-size: 15px;
+  line-height: 1.8;
+}
+
+.find-hero-search {
+  max-width: 560px;
+  height: 58px;
+  margin: 32px auto 0;
+  padding: 0 20px;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  background: white;
+  border-radius: 9px;
+}
+
+.find-hero-search svg {
+  color: #789477;
+  font-size: 20px;
+  flex-shrink: 0;
+}
+
+.find-hero-search input {
+  width: 100%;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: #20382b;
+  font-size: 14px;
+}
+
+.find-main {
+  padding-top: 65px;
+  padding-bottom: 85px;
+}
+
+.find-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 20px;
+  margin-bottom: 32px;
+}
+
+.find-heading .find-section-tag {
+  color: #789477;
+}
+
+.find-heading h2 {
+  color: #174c36;
+  font-family: 'Playfair Display', serif;
+  font-size: 34px;
+  margin: 10px 0 8px;
+}
+
+.find-heading p {
+  color: #788278;
+  font-size: 14px;
+}
+
+.find-total {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 12px 16px;
+  background: white;
+  border: 1px solid #e8eae3;
+  border-radius: 8px;
+  color: #174c36;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.find-layout {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+}
+
+.find-sidebar {
+  background: white;
+  border: 1px solid #e8eae3;
+  border-radius: 12px;
+  padding: 22px;
+}
+
+.filter-heading,
+.filter-heading > div {
+  display: flex;
+  align-items: center;
+}
+
+.filter-heading {
+  justify-content: space-between;
+  padding-bottom: 20px;
+  border-bottom: 1px solid #e8eae3;
+  margin-bottom: 22px;
+}
+
+.filter-heading > div {
+  gap: 9px;
+  color: #174c36;
+}
+
+.filter-heading h3 {
+  font-size: 16px;
+}
+
+.filter-heading button {
+  border: none;
+  background: transparent;
+  color: #789477;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.filter-group {
+  margin-bottom: 23px;
+}
+
+.filter-group:last-child {
+  margin-bottom: 0;
+}
+
+.filter-group label {
+  display: block;
+  color: #20382b;
+  font-size: 13px;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+
+.filter-group select,
+.filter-input {
+  width: 100%;
+  height: 45px;
+  border: 1px solid #e8eae3;
+  border-radius: 7px;
+  background: #fff;
+  color: #526052;
+  font-size: 12px;
+}
+
+.filter-group select {
+  padding: 0 10px;
+  outline: none;
+}
+
+.filter-input {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 11px;
+}
+
+.filter-input svg {
+  color: #789477;
+  flex-shrink: 0;
+}
+
+.filter-input input {
+  min-width: 0;
+  width: 100%;
+  border: none;
+  outline: none;
+  color: #20382b;
+  font-size: 12px;
+}
+
+.find-results {
+  min-width: 0;
+}
+
+.find-results-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  margin-bottom: 18px;
+}
+
+.find-results-top p {
+  color: #788278;
+  font-size: 13px;
+}
+
+.find-results-top strong {
+  color: #174c36;
+}
+
+.find-sort {
+  height: 42px;
+  padding: 0 12px;
+  border: 1px solid #e8eae3;
+  border-radius: 7px;
+  background: white;
+  color: #20382b;
+  font-size: 12px;
+  outline: none;
+}
+
+.find-card-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.find-gardener-card {
+  min-width: 0;
+  overflow: hidden;
+  background: white;
+  border: 1px solid #e8eae3;
+  border-radius: 12px;
+  transition: transform 0.25s, box-shadow 0.25s;
+}
+
+.find-gardener-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 30px rgba(23, 76, 54, 0.08);
+}
+
+.find-card-image {
+  height: 205px;
+  position: relative;
+  overflow: hidden;
+  background: #e8eae3;
+}
+
+.find-card-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.find-verified {
+  position: absolute;
+  top: 13px;
+  left: 13px;
+  padding: 7px 10px;
+  background: #174c36;
+  color: white;
+  border-radius: 5px;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.find-card-content {
+  padding: 19px;
+}
+
+.find-card-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.find-card-title h3 {
+  color: #174c36;
+  font-size: 17px;
+}
+
+.find-card-title > div:first-child p {
+  color: #788278;
+  font-size: 12px;
+  margin-top: 5px;
+}
+
+.find-rating {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: #b58a35;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.find-rating svg {
+  fill: #b58a35;
+}
+
+.find-card-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin: 18px 0;
+}
+
+.find-card-meta span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #788278;
+  font-size: 12px;
+}
+
+.find-card-meta svg {
+  color: #789477;
+}
+
+.find-service-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  min-height: 28px;
+}
+
+.find-service-tags span {
+  padding: 6px 9px;
+  background: #f1f4ed;
+  color: #45684c;
+  border-radius: 5px;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.find-card-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  border-top: 1px solid #e8eae3;
+  padding-top: 16px;
+  margin-top: 17px;
+}
+
+.find-price {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.find-price strong {
+  color: #174c36;
+  font-size: 17px;
+}
+
+.find-price span {
+  color: #92998f;
+  font-size: 10px;
+}
+
+.find-profile-btn {
+  min-height: 40px;
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  background: #174c36;
+  color: white;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+  transition: background 0.2s;
+}
+
+.find-profile-btn:hover {
+  background: #103b29;
+}
+
+.find-reviews {
+  margin-top: 13px;
+  color: #92998f;
+  font-size: 11px;
+}
+
+.find-empty {
+  min-height: 300px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  background: white;
+  border: 1px solid #e8eae3;
+  border-radius: 12px;
+  padding: 30px;
+}
+
+.find-empty > div {
+  width: 55px;
+  height: 55px;
+  display: grid;
+  place-items: center;
+  background: #f1f4ed;
+  color: #174c36;
+  border-radius: 50%;
+  font-size: 22px;
+  margin-bottom: 15px;
+}
+
+.find-empty h3 {
+  color: #174c36;
+  font-size: 19px;
+}
+
+.find-empty p {
+  color: #788278;
+  font-size: 13px;
+  margin-top: 8px;
+}
+
+.find-empty button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 18px;
+  padding: 10px 15px;
+  border: none;
+  border-radius: 6px;
+  background: #174c36;
+  color: white;
+  font-size: 12px;
+}
+
+@media (max-width: 950px) {
+  .find-layout {
+    grid-template-columns: 220px minmax(0, 1fr);
+    gap: 18px;
+  }
+
+  .find-card-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 650px) {
+  .find-hero {
+    padding: 65px 20px 70px;
+  }
+
+  .find-main {
+    padding-top: 45px;
+    padding-bottom: 55px;
+  }
+
+  .find-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .find-heading h2 {
+    font-size: 29px;
+  }
+
+  .find-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .find-sidebar {
+    padding: 18px;
+  }
+
+  .find-results-top {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .find-sort {
+    width: 100%;
+  }
+}
+
+@media (max-width: 400px) {
+  .find-card-bottom {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .find-profile-btn {
+    width: 100%;
+  }
+
+  .find-card-image {
+    height: 175px;
+  }
+}

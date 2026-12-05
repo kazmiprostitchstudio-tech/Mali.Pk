@@ -1,0 +1,250 @@
+
+.gardeners-section {
+  padding: 65px 0 90px;
+  background: #f3f4ed;
+}
+
+.gardeners-container {
+  max-width: 1200px;
+  width: calc(100% - 48px);
+  margin: 0 auto;
+}
+
+.gardeners-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 20px;
+  margin-bottom: 35px;
+}
+
+.gardeners-heading h2 {
+  font-family: 'Playfair Display', serif;
+  color: #174c36;
+  font-size: clamp(27px, 3vw, 36px);
+  margin-bottom: 10px;
+}
+
+.gardeners-heading p {
+  color: #788278;
+  font-size: 14px;
+}
+
+.view-all-link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #174c36;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  padding-bottom: 5px;
+  text-decoration: none;
+}
+
+.view-all-link:hover {
+  color: #789477;
+}
+
+.gardeners-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+}
+
+.gardener-card {
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid #e8eae3;
+  border-radius: 17px;
+  transition: transform 0.25s, box-shadow 0.25s;
+}
+
+.gardener-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 16px 35px rgba(23, 76, 54, 0.09);
+}
+
+.gardener-image-wrapper {
+  position: relative;
+  height: 225px;
+  overflow: hidden;
+  background: #e8eee5;
+}
+
+.gardener-image-wrapper img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.4s;
+}
+
+.gardener-card:hover .gardener-image-wrapper img {
+  transform: scale(1.05);
+}
+
+.gardener-verified {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 11px;
+  background: rgba(255, 255, 255, 0.95);
+  color: #174c36;
+  border-radius: 30px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.gardener-rating {
+  position: absolute;
+  bottom: 13px;
+  right: 13px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 8px 11px;
+  background: #fff;
+  border-radius: 9px;
+  color: #d69a32;
+  font-size: 12px;
+}
+
+.gardener-rating strong {
+  color: #20382b;
+}
+
+.gardener-rating span {
+  color: #788278;
+}
+
+.gardener-card-content {
+  padding: 21px;
+}
+
+.gardener-profession {
+  color: #789477;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.7px;
+}
+
+.gardener-card-content h3 {
+  color: #174c36;
+  font-family: 'Playfair Display', serif;
+  font-size: 23px;
+  margin: 8px 0 14px;
+}
+
+.gardener-info {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  color: #788278;
+  font-size: 12px;
+}
+
+.gardener-info span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.gardener-info svg {
+  color: #789477;
+}
+
+.gardener-services {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 18px 0;
+}
+
+.gardener-services span {
+  padding: 7px 10px;
+  border-radius: 6px;
+  background: #f1f4ee;
+  color: #526b56;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.gardener-card-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding-top: 16px;
+  border-top: 1px solid #e8eae3;
+}
+
+.gardener-price span {
+  display: block;
+  color: #788278;
+  font-size: 10px;
+  margin-bottom: 5px;
+}
+
+.gardener-price strong {
+  color: #174c36;
+  font-size: 17px;
+}
+
+.gardener-price small {
+  color: #788278;
+  font-size: 10px;
+}
+
+.gardener-book-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: none;
+  border-radius: 8px;
+  padding: 11px 13px;
+  background: #174c36;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  transition: background 0.2s;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.gardener-book-btn:hover {
+  background: #103b29;
+}
+
+@media (max-width: 950px) {
+  .gardeners-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 620px) {
+  .gardeners-section {
+    padding: 50px 0 65px;
+  }
+
+  .gardeners-container {
+    width: calc(100% - 32px);
+  }
+
+  .gardeners-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .gardeners-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .gardener-image-wrapper {
+    height: 230px;
+  }
+}
