@@ -11,6 +11,7 @@ import Login from './pages/Login'
 import Signup from './pages/Signup'
 import ForgotPassword from './pages/ForgotPassword'
 import ProviderApplication from './pages/ProviderApplication'
+import ApplicationStatus from './pages/ApplicationStatus'
 import CustomerDashboard from './customer/CustomerDashboard'
 import PlantDoctorDashboard from './doctor/PlantDoctorDashboard'
 
@@ -28,6 +29,7 @@ function App() {
         <Route path="/signup" element={<Signup />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/provider-application" element={<ProviderApplication />} />
+        <Route path="/application-status" element={<ApplicationStatus />} />
         <Route path="/customer-dashboard" element={<CustomerDashboard />} />
         <Route path="/plant-doctor-dashboard" element={<PlantDoctorDashboard />} />
       </Routes>

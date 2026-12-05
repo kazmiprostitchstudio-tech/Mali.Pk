@@ -1,6 +1,6 @@
 
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import {
   FiUser,
   FiMail,
@@ -16,6 +16,7 @@ import {
 import '../App.css'
 
 function ProviderApplication() {
+  const navigate = useNavigate()
   const [providerType, setProviderType] = useState('Plant Doctor')
   const [formData, setFormData] = useState({
     fullName: '',
@@ -51,7 +52,7 @@ function ProviderApplication() {
       return
     }
 
-    setMessage('Demo application submitted successfully! Your application status is Pending. Backend submission will be connected later.')
+    navigate('/application-status')
   }
 
   return (
@@ -196,7 +197,7 @@ function ProviderApplication() {
                   type="file"
                   accept="image/*"
                   onChange={(e) => setProfilePhoto(e.target.files[0] || null)}
-                  required
+                  
                 />
               </label>
             </div>
@@ -212,7 +213,7 @@ function ProviderApplication() {
                   accept=".pdf,.jpg,.jpeg,.png"
                   multiple
                   onChange={(e) => setDocuments(Array.from(e.target.files))}
-                  required
+                  
                 />
               </label>
             </div>
