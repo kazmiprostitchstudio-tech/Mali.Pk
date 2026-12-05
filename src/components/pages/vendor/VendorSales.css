@@ -1,0 +1,274 @@
+
+.vendor-sales-page {
+  width: 100%;
+}
+
+.vendor-sales-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  margin-bottom: 25px;
+}
+
+.vendor-sales-heading span {
+  color: #789477;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.4px;
+}
+
+.vendor-sales-heading h1 {
+  color: #174c36;
+  font-size: 28px;
+  margin: 8px 0;
+}
+
+.vendor-sales-heading p {
+  color: #858585;
+  font-size: 14px;
+}
+
+.vendor-sales-period {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 13px;
+  background: #fff;
+  border: 1px solid #eee;
+  border-radius: 8px;
+  color: #174c36;
+}
+
+.vendor-sales-period select {
+  border: none;
+  outline: none;
+  background: transparent;
+  color: #555;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.vendor-sales-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-bottom: 25px;
+}
+
+.vendor-sales-card {
+  background: #fff;
+  border: 1px solid #eee;
+  border-radius: 13px;
+  padding: 20px;
+}
+
+.vendor-sales-icon {
+  width: 43px;
+  height: 43px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 11px;
+  margin-bottom: 16px;
+}
+
+.vendor-sales-icon.green {
+  background: #e6f4eb;
+  color: #31865a;
+}
+
+.vendor-sales-icon.blue {
+  background: #e8f3fc;
+  color: #4388c5;
+}
+
+.vendor-sales-icon.orange {
+  background: #fff2df;
+  color: #d58b35;
+}
+
+.vendor-sales-icon.purple {
+  background: #f0ebfa;
+  color: #8064c7;
+}
+
+.vendor-sales-card p {
+  color: #888;
+  font-size: 12px;
+  margin-bottom: 8px;
+}
+
+.vendor-sales-card h2 {
+  color: #174c36;
+  font-size: 22px;
+  margin-bottom: 10px;
+}
+
+.vendor-sales-card span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: #31865a;
+  font-size: 10px;
+}
+
+.vendor-sales-chart-section,
+.vendor-sales-table-section {
+  background: #fff;
+  border: 1px solid #eee;
+  border-radius: 13px;
+  padding: 23px;
+  margin-bottom: 23px;
+}
+
+.vendor-sales-section-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 25px;
+}
+
+.vendor-sales-section-heading h2 {
+  color: #174c36;
+  font-size: 18px;
+  margin-bottom: 6px;
+}
+
+.vendor-sales-section-heading p {
+  color: #999;
+  font-size: 12px;
+}
+
+.sales-chart-label,
+.sales-view-all {
+  color: #789477 !important;
+  background: #f0f5ef;
+  padding: 8px 12px;
+  border-radius: 7px;
+  font-size: 11px !important;
+  letter-spacing: 0 !important;
+}
+
+.vendor-sales-chart {
+  height: 230px;
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 13px;
+  align-items: end;
+  border-bottom: 1px solid #eee;
+}
+
+.sales-chart-column {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.sales-chart-bar-area {
+  height: 195px;
+  width: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.sales-chart-bar {
+  width: 65%;
+  max-width: 35px;
+  min-height: 8px;
+  background: #789477;
+  border-radius: 6px 6px 0 0;
+  transition: 0.3s;
+}
+
+.sales-chart-bar:hover {
+  background: #174c36;
+}
+
+.sales-chart-column span {
+  color: #888;
+  font-size: 11px;
+  padding-bottom: 8px;
+}
+
+.vendor-sales-table-wrapper {
+  overflow-x: auto;
+}
+
+.vendor-sales-table {
+  width: 100%;
+  min-width: 600px;
+  border-collapse: collapse;
+}
+
+.vendor-sales-table th {
+  background: #f8faf8;
+  color: #777;
+  font-size: 11px;
+  text-align: left;
+  padding: 14px;
+}
+
+.vendor-sales-table td {
+  padding: 16px 14px;
+  border-bottom: 1px solid #f1f1f1;
+  color: #555;
+  font-size: 12px;
+}
+
+.sales-order-id {
+  color: #174c36 !important;
+  font-weight: 700;
+}
+
+.sales-amount {
+  color: #174c36 !important;
+  font-weight: 700;
+}
+
+@media (max-width: 1100px) {
+  .vendor-sales-stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .vendor-sales-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .vendor-sales-heading h1 {
+    font-size: 23px;
+  }
+
+  .vendor-sales-stats {
+    gap: 10px;
+  }
+
+  .vendor-sales-card {
+    padding: 14px;
+  }
+
+  .vendor-sales-card h2 {
+    font-size: 18px;
+  }
+
+  .vendor-sales-chart-section,
+  .vendor-sales-table-section {
+    padding: 15px;
+  }
+
+  .vendor-sales-chart {
+    gap: 5px;
+  }
+
+  .sales-chart-column span {
+    font-size: 9px;
+  }
+}

@@ -1,0 +1,493 @@
+
+import { useState } from 'react';
+import VendorLayout from '../../vendor/VendorLayout';
+import './VendorProducts.css';
+
+import {
+  Plus,
+  Search,
+  Pencil,
+  Trash2,
+  Package,
+  X,
+  Leaf
+} from 'lucide-react';
+
+const initialProducts = [
+  {
+    id: 1,
+    name: 'Snake Plant',
+    category: 'Indoor Plants',
+    price: 2500,
+    stock: 25,
+    status: 'Active',
+    image: 'https://images.unsplash.com/photo-1593482892290-f54927ae2b86?w=150'
+  },
+  {
+    id: 2,
+    name: 'Peace Lily',
+    category: 'Indoor Plants',
+    price: 3200,
+    stock: 18,
+    status: 'Active',
+    image: 'https://images.unsplash.com/photo-1593691509543-c55fb32e5cee?w=150'
+  },
+  {
+    id: 3,
+    name: 'Monstera Plant',
+    category: 'Indoor Plants',
+    price: 4500,
+    stock: 12,
+    status: 'Active',
+    image: 'https://images.unsplash.com/photo-1614594975525-e45190c55d0b?w=150'
+  },
+  {
+    id: 4,
+    name: 'Rose Plant',
+    category: 'Flowering Plants',
+    price: 1800,
+    stock: 4,
+    status: 'Active',
+    image: 'https://images.unsplash.com/photo-1494972308805-463bc619d34e?w=150'
+  },
+  {
+    id: 5,
+    name: 'Aloe Vera',
+    category: 'Succulents',
+    price: 1200,
+    stock: 0,
+    status: 'Inactive',
+    image: 'https://images.unsplash.com/photo-1509423350716-97f9360b4e09?w=150'
+  }
+];
+
+const emptyForm = {
+  name: '',
+  category: 'Indoor Plants',
+  price: '',
+  stock: '',
+  image: ''
+};
+
+function VendorProducts() {
+  const [products, setProducts] = useState(initialProducts);
+  const [search, setSearch] = useState('');
+  const [category, setCategory] = useState('All');
+  const [showForm, setShowForm] = useState(false);
+  const [editingId, setEditingId] = useState(null);
+  const [form, setForm] = useState(emptyForm);
+
+  const filteredProducts = products.filter((product) => {
+    const matchesSearch = product.name
+      .toLowerCase()
+      .includes(search.toLowerCase());
+
+    const matchesCategory =
+      category === 'All' || product.category === category;
+
+    return matchesSearch && matchesCategory;
+  });
+
+  const openAddForm = () => {
+    setEditingId(null);
+    setForm(emptyForm);
+    setShowForm(true);
+  };
+
+  const openEditForm = (product) => {
+    setEditingId(product.id);
+
+    setForm({
+      name: product.name,
+      category: product.category,
+      price: String(product.price),
+      stock: String(product.stock),
+      image: product.image
+    });
+
+    setShowForm(true);
+  };
+
+  const handleChange = (e) => {
+    setForm({
+      ...form,
+      [e.target.name]: e.target.value
+    });
+  };
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+
+    if (!form.name.trim() || Number(form.price) <= 0 || form.stock === '' || Number(form.stock) < 0) {
+      alert('Please enter valid product details.');
+      return;
+    }
+
+    const productData = {
+      name: form.name.trim(),
+      category: form.category,
+      price: Number(form.price),
+      stock: Number(form.stock),
+      image: form.image.trim() || 'https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=150',
+      status: Number(form.stock) > 0 ? 'Active' : 'Inactive'
+    };
+
+    if (editingId) {
+      setProducts((prev) =>
+        prev.map((product) =>
+          product.id === editingId
+            ? { ...product, ...productData }
+            : product
+        )
+      );
+    } else {
+      setProducts((prev) => [
+        {
+          id: Date.now(),
+          ...productData
+        },
+        ...prev
+      ]);
+    }
+
+    setShowForm(false);
+    setEditingId(null);
+    setForm(emptyForm);
+  };
+
+  const deleteProduct = (id) => {
+    const confirmDelete = window.confirm(
+      'Are you sure you want to delete this product?'
+    );
+
+    if (confirmDelete) {
+      setProducts((prev) =>
+        prev.filter((product) => product.id !== id)
+      );
+    }
+  };
+
+  return (
+    <VendorLayout>
+
+      <div className="vendor-products-page">
+
+        {/* Heading */}
+        <div className="products-page-heading">
+          <div>
+            <h1>My Products</h1>
+            <p>Manage and organize your nursery products.</p>
+          </div>
+
+          <button
+            className="add-product-btn"
+            onClick={openAddForm}
+          >
+            <Plus size={19} />
+            Add New Product
+          </button>
+        </div>
+
+        {/* Summary */}
+        <div className="products-summary">
+
+          <div className="products-summary-card">
+            <Package size={23} />
+            <div>
+              <span>Total Products</span>
+              <h3>{products.length}</h3>
+            </div>
+          </div>
+
+          <div className="products-summary-card">
+            <Leaf size={23} />
+            <div>
+              <span>Active Products</span>
+              <h3>
+                {products.filter((p) => p.status === 'Active').length}
+              </h3>
+            </div>
+          </div>
+
+          <div className="products-summary-card">
+            <Package size={23} />
+            <div>
+              <span>Out of Stock</span>
+              <h3>
+                {products.filter((p) => p.stock === 0).length}
+              </h3>
+            </div>
+          </div>
+
+        </div>
+
+        {/* Products Table */}
+        <div className="vendor-products-card">
+
+          <div className="products-toolbar">
+
+            <div>
+              <h3>All Products</h3>
+              <p>Your complete product inventory</p>
+            </div>
+
+            <div className="products-filters">
+
+              <div className="products-search">
+                <Search size={18} />
+                <input
+                  type="text"
+                  placeholder="Search products..."
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                />
+              </div>
+
+              <select
+                value={category}
+                onChange={(e) => setCategory(e.target.value)}
+              >
+                <option value="All">All Categories</option>
+                <option value="Indoor Plants">Indoor Plants</option>
+                <option value="Flowering Plants">Flowering Plants</option>
+                <option value="Outdoor Plants">Outdoor Plants</option>
+                <option value="Succulents">Succulents</option>
+                <option value="Garden Tools">Garden Tools</option>
+              </select>
+
+            </div>
+
+          </div>
+
+          <div className="products-table-wrapper">
+
+            <table className="vendor-products-table">
+
+              <thead>
+                <tr>
+                  <th>Product</th>
+                  <th>Category</th>
+                  <th>Price</th>
+                  <th>Stock</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+
+              <tbody>
+
+                {filteredProducts.length > 0 ? (
+
+                  filteredProducts.map((product) => (
+
+                    <tr key={product.id}>
+
+                      <td>
+                        <div className="product-info">
+
+                          <img
+                            src={product.image}
+                            alt={product.name}
+                            onError={(e) => {
+                              e.currentTarget.src =
+                                'https://placehold.co/60x60/e8f2e8/174c36?text=Plant';
+                            }}
+                          />
+
+                          <strong>{product.name}</strong>
+
+                        </div>
+                      </td>
+
+                      <td>{product.category}</td>
+
+                      <td className="product-price">
+                        Rs. {product.price.toLocaleString()}
+                      </td>
+
+                      <td>
+                        <span className={
+                          product.stock <= 5
+                            ? 'stock-low'
+                            : 'stock-normal'
+                        }>
+                          {product.stock} units
+                        </span>
+                      </td>
+
+                      <td>
+                        <span className={`product-status ${product.status.toLowerCase()}`}>
+                          {product.status}
+                        </span>
+                      </td>
+
+                      <td>
+                        <div className="product-actions">
+
+                          <button
+                            className="edit-product"
+                            title="Edit Product"
+                            onClick={() => openEditForm(product)}
+                          >
+                            <Pencil size={17} />
+                          </button>
+
+                          <button
+                            className="delete-product"
+                            title="Delete Product"
+                            onClick={() => deleteProduct(product.id)}
+                          >
+                            <Trash2 size={17} />
+                          </button>
+
+                        </div>
+                      </td>
+
+                    </tr>
+
+                  ))
+
+                ) : (
+
+                  <tr>
+                    <td colSpan="6" className="products-empty">
+                      No products found.
+                    </td>
+                  </tr>
+
+                )}
+
+              </tbody>
+
+            </table>
+
+          </div>
+
+        </div>
+
+        {/* Add / Edit Product Modal */}
+        {showForm && (
+
+          <div
+            className="product-modal-overlay"
+            onClick={() => setShowForm(false)}
+          >
+
+            <div
+              className="product-modal"
+              onClick={(e) => e.stopPropagation()}
+            >
+
+              <div className="product-modal-heading">
+                <div>
+                  <h2>
+                    {editingId ? 'Edit Product' : 'Add New Product'}
+                  </h2>
+                  <p>Enter your nursery product details.</p>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setShowForm(false)}
+                >
+                  <X size={21} />
+                </button>
+              </div>
+
+              <form onSubmit={handleSubmit}>
+
+                <label>Product Name</label>
+                <input
+                  name="name"
+                  value={form.name}
+                  onChange={handleChange}
+                  placeholder="Enter product name"
+                  required
+                />
+
+                <label>Category</label>
+                <select
+                  name="category"
+                  value={form.category}
+                  onChange={handleChange}
+                >
+                  <option>Indoor Plants</option>
+                  <option>Flowering Plants</option>
+                  <option>Outdoor Plants</option>
+                  <option>Succulents</option>
+                  <option>Garden Tools</option>
+                </select>
+
+                <div className="product-form-row">
+
+                  <div>
+                    <label>Price (PKR)</label>
+                    <input
+                      type="number"
+                      name="price"
+                      min="1"
+                      value={form.price}
+                      onChange={handleChange}
+                      placeholder="2500"
+                      required
+                    />
+                  </div>
+
+                  <div>
+                    <label>Stock Quantity</label>
+                    <input
+                      type="number"
+                      name="stock"
+                      min="0"
+                      value={form.stock}
+                      onChange={handleChange}
+                      placeholder="20"
+                      required
+                    />
+                  </div>
+
+                </div>
+
+                <label>Product Image URL</label>
+                <input
+                  type="url"
+                  name="image"
+                  value={form.image}
+                  onChange={handleChange}
+                  placeholder="https://example.com/plant.jpg"
+                />
+
+                <div className="product-form-buttons">
+
+                  <button
+                    type="button"
+                    className="cancel-product-btn"
+                    onClick={() => setShowForm(false)}
+                  >
+                    Cancel
+                  </button>
+
+                  <button
+                    type="submit"
+                    className="save-product-btn"
+                  >
+                    {editingId ? 'Update Product' : 'Save Product'}
+                  </button>
+
+                </div>
+
+              </form>
+
+            </div>
+
+          </div>
+
+        )}
+
+      </div>
+
+    </VendorLayout>
+  );
+}
+
+export default VendorProducts;

@@ -1,0 +1,148 @@
+
+.vendor-sidebar {
+  width: 260px;
+  height: 100vh;
+  position: fixed;
+  top: 0;
+  left: 0;
+  background: #174C36;
+  color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  padding: 25px 18px;
+  z-index: 1000;
+  transition: transform 0.3s ease;
+  overflow-y: auto;
+}
+
+.vendor-sidebar-logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 5px 8px 30px;
+  border-bottom: 1px solid rgba(255,255,255,0.15);
+}
+
+.vendor-logo-icon {
+  width: 43px;
+  height: 43px;
+  background: #789477;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.vendor-sidebar-logo h2 {
+  font-size: 23px;
+  margin: 0;
+  font-weight: 700;
+}
+
+.vendor-sidebar-logo span {
+  font-size: 12px;
+  color: #c4d6c6;
+}
+
+.vendor-close-btn {
+  display: none;
+  margin-left: auto;
+  background: transparent;
+  border: none;
+  color: white;
+  cursor: pointer;
+}
+
+.vendor-sidebar-label {
+  font-size: 11px;
+  letter-spacing: 1.5px;
+  color: #b8cbb9;
+  margin: 30px 10px 15px;
+}
+
+.vendor-sidebar-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.vendor-menu-link {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 13px 14px;
+  border-radius: 9px;
+  color: #dce8dd;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 500;
+  transition: 0.2s ease;
+}
+
+.vendor-menu-link:hover {
+  background: rgba(255,255,255,0.10);
+  color: white;
+}
+
+.vendor-menu-link.active {
+  background: #789477;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.vendor-sidebar-bottom {
+  margin-top: auto;
+}
+
+.vendor-sidebar-tip {
+  background: rgba(255,255,255,0.09);
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 12px;
+  padding: 17px;
+  margin-top: 30px;
+}
+
+.vendor-sidebar-tip h4 {
+  margin: 12px 0 7px;
+  font-size: 14px;
+}
+
+.vendor-sidebar-tip p {
+  color: #d1dfd2;
+  font-size: 12px;
+  line-height: 1.6;
+  margin: 0;
+}
+
+.vendor-sidebar-footer {
+  text-align: center;
+  color: #b8cbb9;
+  font-size: 11px;
+  margin-top: 22px;
+}
+
+.vendor-sidebar-overlay {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .vendor-sidebar {
+    transform: translateX(-100%);
+  }
+
+  .vendor-sidebar.open {
+    transform: translateX(0);
+  }
+
+  .vendor-close-btn {
+    display: block;
+  }
+
+  .vendor-sidebar-overlay {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.45);
+    z-index: 999;
+  }
+}

@@ -12,13 +12,26 @@ import HowItWorks from './components/gardener/HowItWorks';
 import Footer from './components/gardener/Footer';
 import Register from './components/gardener/Register';
 
-// Pages
+// Existing Pages
 import GardenerProfile from './components/pages/GardenerProfile';
 import GardenerBooking from './components/pages/GardenerBooking';
 import GardenerDashboard from './components/pages/GardenerDashboard';
 import AdminDashboard from './components/pages/AdminDashboard';
 import FindGardeners from './components/pages/FindGardeners';
 import Login from './components/pages/Login';
+
+// Vendor Pages
+import VendorDashboard from './components/pages/vendor/VendorDashboard';
+import VendorProducts from './components/pages/vendor/VendorProducts';
+import VendorOrders from './components/pages/vendor/VendorOrders';
+import VendorInventory from './components/pages/vendor/VendorInventory';
+import VendorSales from './components/pages/vendor/VendorSales';
+import VendorProfile from './components/pages/vendor/VendorProfile';
+
+// Marketplace Pages
+import PlaceHome from './components/pages/marketplace/placehome';
+import ProductDetails from './components/pages/marketplace/ProductDetails';
+import Cart from './components/pages/marketplace/Cart';
 
 // Authentication
 import ProtectedRoute from './components/auth/ProtectedRoute';
@@ -78,25 +91,16 @@ function App() {
 
         {/* Public Pages */}
         <Route path="/" element={<HomePage />} />
-
-        <Route
-          path="/find-gardeners"
-          element={<FindGardenersPage />}
-        />
-
-        <Route
-          path="/gardeners/:id"
-          element={<GardenerProfilePage />}
-        />
-
-        <Route
-          path="/gardeners/:id/book"
-          element={<GardenerBookingPage />}
-        />
-
+        <Route path="/find-gardeners" element={<FindGardenersPage />} />
+        <Route path="/gardeners/:id" element={<GardenerProfilePage />} />
+        <Route path="/gardeners/:id/book" element={<GardenerBookingPage />} />
         <Route path="/login" element={<Login />} />
-
         <Route path="/register" element={<Register />} />
+
+        {/* Marketplace Pages */}
+        <Route path="/marketplace" element={<PlaceHome />} />
+        <Route path="/marketplace/product/:id" element={<ProductDetails />} />
+        <Route path="/cart" element={<Cart />} />
 
         {/* Gardener Dashboard */}
         <Route element={<ProtectedRoute allowedRoles={['gardener']} />}>
@@ -122,11 +126,41 @@ function App() {
           />
         </Route>
 
-        {/* Nursery Vendor Dashboard */}
+        {/* Nursery Vendor Pages */}
         <Route element={<ProtectedRoute allowedRoles={['nurseryvendor']} />}>
           <Route
             path="/vendor-dashboard"
-            element={<h1>Vendor Dashboard</h1>}
+            element={<VendorDashboard />}
+          />
+
+          <Route
+            path="/vendor/dashboard"
+            element={<VendorDashboard />}
+          />
+
+          <Route
+            path="/vendor/products"
+            element={<VendorProducts />}
+          />
+
+          <Route
+            path="/vendor/orders"
+            element={<VendorOrders />}
+          />
+
+          <Route
+            path="/vendor/inventory"
+            element={<VendorInventory />}
+          />
+
+          <Route
+            path="/vendor/sales"
+            element={<VendorSales />}
+          />
+
+          <Route
+            path="/vendor/profile"
+            element={<VendorProfile />}
           />
         </Route>
 
@@ -134,7 +168,7 @@ function App() {
         <Route element={<ProtectedRoute allowedRoles={['plantdoctor']} />}>
           <Route
             path="/doctor-dashboard"
-            element={<h1>Plant Doctor Dashboard</h1>}
+            element={<h1>Doctor Dashboard</h1>}
           />
         </Route>
 

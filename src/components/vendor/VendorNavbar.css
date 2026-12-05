@@ -1,0 +1,157 @@
+
+.vendor-navbar {
+  min-height: 90px;
+  background: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 15px 35px;
+  border-bottom: 1px solid #eeeeea;
+  gap: 20px;
+}
+
+.vendor-navbar-left {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.vendor-navbar-left h2 {
+  color: #174c36;
+  font-size: 21px;
+  margin: 0 0 5px;
+}
+
+.vendor-navbar-left p {
+  color: #888f88;
+  font-size: 13px;
+  margin: 0;
+}
+
+.vendor-navbar-right {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+}
+
+.vendor-menu-toggle {
+  display: none;
+  border: none;
+  background: #f2f5f1;
+  color: #174c36;
+  padding: 9px;
+  border-radius: 9px;
+  cursor: pointer;
+}
+
+.vendor-navbar-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #f7f8f5;
+  padding: 11px 14px;
+  border-radius: 9px;
+  color: #789477;
+  width: 230px;
+}
+
+.vendor-navbar-search input {
+  width: 100%;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: #333;
+  font-size: 13px;
+}
+
+.vendor-notification {
+  position: relative;
+  background: #f7f8f5;
+  border: none;
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  color: #174c36;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.vendor-notification span {
+  position: absolute;
+  top: 9px;
+  right: 10px;
+  width: 7px;
+  height: 7px;
+  background: #e47d55;
+  border-radius: 50%;
+}
+
+.vendor-navbar-profile {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  color: #174c36;
+}
+
+.vendor-avatar {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: #e4eee3;
+  color: #174c36;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.vendor-profile-info h4 {
+  font-size: 13px;
+  margin: 0 0 4px;
+}
+
+.vendor-profile-info span {
+  font-size: 11px;
+  color: #929a91;
+}
+
+@media (max-width: 768px) {
+  .vendor-navbar {
+    padding: 15px;
+  }
+
+  .vendor-menu-toggle {
+    display: flex;
+  }
+
+  .vendor-navbar-search {
+    display: none;
+  }
+
+  .vendor-navbar-right {
+    gap: 12px;
+  }
+
+  .vendor-profile-info,
+  .vendor-navbar-profile > svg {
+    display: none;
+  }
+}
+
+@media (max-width: 420px) {
+  .vendor-navbar-left h2 {
+    font-size: 17px;
+  }
+
+  .vendor-navbar-left p {
+    font-size: 11px;
+  }
+
+  .vendor-navbar-right {
+    gap: 8px;
+  }
+}

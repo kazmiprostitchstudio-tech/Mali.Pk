@@ -1,0 +1,143 @@
+
+.market-footer {
+  background: #123d2b;
+  color: #ffffff;
+  padding: 65px 25px 0;
+  margin-top: 70px;
+}
+
+.market-footer-container {
+  max-width: 1250px;
+  margin: auto;
+}
+
+.market-footer-main {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1fr 1.3fr;
+  gap: 45px;
+  padding-bottom: 50px;
+}
+
+.market-footer-logo {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #ffffff;
+  font-size: 29px;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.market-footer-logo span span {
+  color: #a8c5a5;
+}
+
+.market-footer-brand > p {
+  color: #c1d0c5;
+  font-size: 14px;
+  line-height: 1.8;
+  margin: 20px 0;
+  max-width: 310px;
+}
+
+.market-footer-socials {
+  display: flex;
+  gap: 12px;
+}
+
+.market-footer-socials a {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.1);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: 0.3s;
+}
+
+.market-footer-socials a:hover {
+  background: #789477;
+  transform: translateY(-3px);
+}
+
+.market-footer-links,
+.market-footer-contact {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.market-footer-links h3,
+.market-footer-contact h3 {
+  color: #ffffff;
+  font-size: 17px;
+  margin: 5px 0 10px;
+}
+
+.market-footer-links a {
+  color: #c1d0c5;
+  font-size: 13px;
+  text-decoration: none;
+  transition: 0.3s;
+}
+
+.market-footer-links a:hover {
+  color: #ffffff;
+  padding-left: 4px;
+}
+
+.market-footer-contact p {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  color: #c1d0c5;
+  font-size: 13px;
+  line-height: 1.6;
+  margin: 0;
+}
+
+.market-footer-contact p svg {
+  flex-shrink: 0;
+  color: #a8c5a5;
+}
+
+.market-footer-bottom {
+  border-top: 1px solid rgba(255,255,255,0.15);
+  padding: 22px 0;
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+}
+
+.market-footer-bottom p {
+  color: #c1d0c5;
+  font-size: 12px;
+  margin: 0;
+}
+
+@media (max-width: 900px) {
+  .market-footer-main {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 35px;
+  }
+}
+
+@media (max-width: 550px) {
+  .market-footer {
+    padding: 45px 20px 0;
+    margin-top: 45px;
+  }
+
+  .market-footer-main {
+    grid-template-columns: 1fr;
+    gap: 30px;
+  }
+
+  .market-footer-bottom {
+    flex-direction: column;
+    text-align: center;
+    line-height: 1.6;
+  }
+}

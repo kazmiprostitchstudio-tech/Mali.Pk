@@ -1,0 +1,151 @@
+
+.market-product-card {
+  background: #ffffff;
+  border: 1px solid #edf0eb;
+  border-radius: 13px;
+  overflow: hidden;
+  transition: 0.3s ease;
+}
+
+.market-product-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 12px 30px rgba(23, 76, 54, 0.10);
+}
+
+.market-product-image {
+  height: 220px;
+  position: relative;
+  overflow: hidden;
+  background: #f2f5ef;
+}
+
+.market-product-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: 0.4s ease;
+}
+
+.market-product-card:hover .market-product-image img {
+  transform: scale(1.06);
+}
+
+.market-product-category {
+  position: absolute;
+  top: 13px;
+  left: 13px;
+  background: #ffffff;
+  color: #174c36;
+  padding: 6px 11px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.market-favorite-btn {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 35px;
+  height: 35px;
+  border: none;
+  border-radius: 50%;
+  background: #ffffff;
+  color: #555;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.market-favorite-btn.active {
+  color: #e05252;
+}
+
+.market-product-info {
+  padding: 17px;
+}
+
+.market-product-rating {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  color: #444;
+  margin-bottom: 10px;
+}
+
+.market-review-count {
+  color: #999;
+}
+
+.market-product-info h3 {
+  color: #174c36;
+  font-size: 17px;
+  margin: 0 0 7px;
+  font-weight: 700;
+}
+
+.market-product-vendor {
+  color: #888;
+  font-size: 12px;
+  margin: 0 0 17px;
+}
+
+.market-product-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border-top: 1px solid #edf0eb;
+  padding-top: 14px;
+}
+
+.market-product-price span {
+  color: #174c36;
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.market-add-cart-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: #174c36;
+  color: white;
+  border: none;
+  border-radius: 7px;
+  padding: 10px 13px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.market-add-cart-btn:hover {
+  background: #123d2b;
+}
+
+@media (max-width: 480px) {
+  .market-product-image {
+    height: 170px;
+  }
+
+  .market-product-info {
+    padding: 12px;
+  }
+
+  .market-product-info h3 {
+    font-size: 15px;
+  }
+
+  .market-product-price span {
+    font-size: 14px;
+  }
+
+  .market-add-cart-btn {
+    padding: 9px;
+  }
+}

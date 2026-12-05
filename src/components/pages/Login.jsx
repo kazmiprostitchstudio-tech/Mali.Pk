@@ -1,11 +1,14 @@
 
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+
 import {
   FiMail,
   FiLock,
   FiArrowRight,
   FiFeather,
+  FiEye,
+  FiEyeOff,
 } from 'react-icons/fi';
 
 import { useAuth } from '../../context/AuthContext';
@@ -17,6 +20,7 @@ function Login() {
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
@@ -32,6 +36,12 @@ function Login() {
         navigate('/admin-dashboard');
       } else if (loggedInUser.role === 'gardener') {
         navigate('/gardener-dashboard');
+      } else if (loggedInUser.role === 'nurseryvendor') {
+        navigate('/vendor-dashboard');
+      } else if (loggedInUser.role === 'plantdoctor') {
+        navigate('/doctor-dashboard');
+      } else if (loggedInUser.role === 'customer') {
+        navigate('/customer-dashboard');
       } else {
         setError('Dashboard access not configured.');
       }
@@ -49,7 +59,9 @@ function Login() {
         <div className="login-brand">
           <Link to="/" className="login-logo">
             <FiFeather />
-            <span>Mali<span>.pk</span></span>
+            <span>
+              Mali<span>.pk</span>
+            </span>
           </Link>
 
           <div className="login-image">
@@ -101,12 +113,20 @@ function Login() {
                   <FiLock />
 
                   <input
-                    type="password"
+                    type={showPassword ? 'text' : 'password'}
                     placeholder="Enter your password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     required
                   />
+
+                  <button
+                    type="button"
+                    className="login-eye-btn"
+                    onClick={() => setShowPassword(!showPassword)}
+                  >
+                    {showPassword ? <FiEyeOff /> : <FiEye />}
+                  </button>
                 </div>
               </div>
 
@@ -123,8 +143,16 @@ function Login() {
             </form>
 
             <div className="login-help">
-              <p>Secure access to your Mali.pk dashboard.</p>
+              <p>Vendor Demo Credentials</p>
+              <p>Email: vendor@mali.pk</p>
+              <p>Password: Vendor123</p>
             </div>
+
+            <div className="login-register-link">
+              Don't have an account?
+              <Link to="/register"> Create Account</Link>
+            </div>
+
           </div>
         </div>
 

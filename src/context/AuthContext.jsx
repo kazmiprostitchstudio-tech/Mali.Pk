@@ -16,6 +16,24 @@ const demoUsers = [
     password: 'Garden123',
     role: 'gardener',
   },
+  {
+    name: 'Mali Nursery Vendor',
+    email: 'vendor@mali.pk',
+    password: 'Vendor123',
+    role: 'nurseryvendor',
+  },
+  {
+    name: 'Mali Plant Doctor',
+    email: 'doctor@mali.pk',
+    password: 'Doctor123',
+    role: 'plantdoctor',
+  },
+  {
+    name: 'Mali Customer',
+    email: 'customer@mali.pk',
+    password: 'Customer123',
+    role: 'customer',
+  },
 ];
 
 export function AuthProvider({ children }) {
@@ -68,4 +86,3 @@ export function AuthProvider({ children }) {
 export function useAuth() {
   return useContext(AuthContext);
 }
-
