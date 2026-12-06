@@ -9,22 +9,30 @@ import {
   FiCheckCircle
 } from 'react-icons/fi'
 import '../App.css'
+import { api, jsonBody } from '../lib/api'
 
 function ForgotPassword() {
   const [email, setEmail] = useState('')
   const [message, setMessage] = useState('')
   const [submitted, setSubmitted] = useState(false)
+  const [submitting, setSubmitting] = useState(false)
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault()
-
-    if (!email.trim()) {
-      setMessage('Please enter your email address.')
-      return
+    setSubmitting(true)
+    setMessage('')
+    try {
+      const result = await api('/auth/forgot-password', {
+        method: 'POST',
+        body: jsonBody({ email })
+      }, false)
+      setSubmitted(true)
+      setMessage(result.message)
+    } catch (error) {
+      setMessage(error.message)
+    } finally {
+      setSubmitting(false)
     }
-
-    setSubmitted(true)
-    setMessage('Demo request submitted. Actual password reset email will be enabled after backend integration.')
   }
 
   return (
@@ -105,7 +113,7 @@ function ForgotPassword() {
             )}
 
             <button type="submit" className="auth-submit">
-              Send Reset Link <FiArrowRight />
+              {submitting ? 'Sending…' : 'Send Reset Link'} <FiArrowRight />
             </button>
           </form>
 

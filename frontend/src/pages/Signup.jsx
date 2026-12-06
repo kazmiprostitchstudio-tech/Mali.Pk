@@ -1,6 +1,6 @@
 
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import {
   FiUser,
   FiMail,
@@ -13,8 +13,11 @@ import {
   FiCheckCircle
 } from 'react-icons/fi'
 import '../App.css'
+import { useAuth } from '../context/authContext'
 
 function Signup() {
+  const navigate = useNavigate()
+  const { signUp } = useAuth()
   const [showPassword, setShowPassword] = useState(false)
   const [showConfirmPassword, setShowConfirmPassword] = useState(false)
   const [formData, setFormData] = useState({
@@ -26,6 +29,7 @@ function Signup() {
   })
   const [agreeTerms, setAgreeTerms] = useState(false)
   const [message, setMessage] = useState('')
+  const [submitting, setSubmitting] = useState(false)
 
   const handleChange = (e) => {
     setFormData({
@@ -34,7 +38,7 @@ function Signup() {
     })
   }
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault()
     setMessage('')
 
@@ -53,7 +57,20 @@ function Signup() {
       return
     }
 
-    setMessage('Demo registration submitted. Backend registration will be connected later.')
+    setSubmitting(true)
+    try {
+      await signUp({
+        fullName: formData.fullName,
+        email: formData.email,
+        phone: formData.phone,
+        password: formData.password
+      })
+      navigate('/customer-dashboard', { replace: true })
+    } catch (error) {
+      setMessage(error.message)
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   return (
@@ -196,15 +213,14 @@ function Signup() {
                 onChange={(e) => setAgreeTerms(e.target.checked)}
               />
               <span>
-                I agree to the <Link to="/terms">Terms & Conditions</Link>
-                {' '}and <Link to="/privacy">Privacy Policy</Link>.
+                I agree to the Terms & Conditions and Privacy Policy.
               </span>
             </label>
 
             {message && <p className="auth-message">{message}</p>}
 
             <button type="submit" className="auth-submit">
-              Create Account <FiArrowRight />
+              {submitting ? 'Creating account…' : 'Create Account'} <FiArrowRight />
             </button>
           </form>
 

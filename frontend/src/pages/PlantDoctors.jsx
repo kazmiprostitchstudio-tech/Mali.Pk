@@ -1,8 +1,8 @@
 
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
   FiSearch,
-  FiStar,
   FiCheckCircle,
   FiClock,
   FiCamera,
@@ -10,41 +10,36 @@ import {
   FiArrowRight
 } from 'react-icons/fi'
 import '../App.css'
-
-const doctors = [
-  {
-    name: 'Dr. Ayesha Khan',
-    qualification: 'PhD in Plant Pathology',
-    experience: '8 Years Experience',
-    specialty: 'Plant Diseases & Treatment',
-    rating: '4.9',
-    reviews: '120 Reviews',
-    fee: 'Rs. 1,500',
-    image: 'https://images.unsplash.com/photo-1551836022-d5d88e9218df?w=600'
-  },
-  {
-    name: 'Dr. Ahmed Raza',
-    qualification: 'MSc Horticulture',
-    experience: '6 Years Experience',
-    specialty: 'Indoor & Outdoor Plants',
-    rating: '4.8',
-    reviews: '95 Reviews',
-    fee: 'Rs. 1,200',
-    image: 'https://images.unsplash.com/photo-1560250097-0b93528c311a?w=600'
-  },
-  {
-    name: 'Dr. Sara Malik',
-    qualification: 'PhD in Botany',
-    experience: '10 Years Experience',
-    specialty: 'Plant Nutrition & Soil',
-    rating: '5.0',
-    reviews: '150 Reviews',
-    fee: 'Rs. 2,000',
-    image: 'https://images.unsplash.com/photo-1580489944761-15a19d654956?w=600'
-  }
-]
+import { api } from '../lib/api'
+import { useAuth } from '../context/authContext'
 
 function PlantDoctors() {
+  const { user } = useAuth()
+  const [doctors, setDoctors] = useState([])
+  const [searchText, setSearchText] = useState('')
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+
+  useEffect(() => {
+    let active = true
+    async function loadDoctors() {
+      setLoading(true)
+      setError('')
+      try {
+        const query = new URLSearchParams({ type: 'plantdoctor' })
+        if (searchText.trim()) query.set('search', searchText.trim())
+        const result = await api(`/services/providers?${query}`)
+        if (active) setDoctors(result.items)
+      } catch (requestError) {
+        if (active) setError(requestError.message)
+      } finally {
+        if (active) setLoading(false)
+      }
+    }
+    loadDoctors()
+    return () => { active = false }
+  }, [searchText])
+
   return (
     <div className="site-wrapper">
 
@@ -57,14 +52,16 @@ function PlantDoctors() {
             and find solutions for your plant problems.
           </p>
 
-          <div className="doctor-search">
+          <form className="doctor-search" onSubmit={(event) => event.preventDefault()}>
             <FiSearch />
             <input
               type="text"
               placeholder="Search plant doctors or specialties..."
+              value={searchText}
+              onChange={(event) => setSearchText(event.target.value)}
             />
-            <button>Search</button>
-          </div>
+            <button type="submit">Search</button>
+          </form>
 
           <div className="doctor-hero-features">
             <span><FiCheckCircle /> Expert Guidance</span>
@@ -111,25 +108,24 @@ function PlantDoctors() {
             <p>Explore plant specialists and their areas of expertise.</p>
           </div>
 
+          {loading && <p role="status">Loading plant doctors…</p>}
+          {error && <p role="alert">{error}</p>}
+          {!loading && !error && doctors.length === 0 && <p>No approved plant doctors match your search yet.</p>}
           <div className="doctor-grid">
-            {doctors.map((doctor, index) => (
-              <div className="doctor-card" key={index}>
-                <img src={doctor.image} alt={doctor.name} />
+            {doctors.map((doctor) => (
+              <div className="doctor-card" key={doctor._id}>
+                <img src={doctor.provider?.profilePhoto || '/favicon.svg'} alt={doctor.fullName} />
 
                 <div className="doctor-card-content">
-                  <div className="doctor-rating">
-                    <FiStar /> {doctor.rating}
-                    <span>{doctor.reviews}</span>
-                  </div>
-
-                  <h3>{doctor.name}</h3>
-                  <p className="doctor-qualification">{doctor.qualification}</p>
-                  <p><FiClock /> {doctor.experience}</p>
-                  <p><FiCheckCircle /> {doctor.specialty}</p>
+                  <h3>{doctor.fullName}</h3>
+                  <p className="doctor-qualification">{doctor.provider?.qualification || 'Plant health specialist'}</p>
+                  <p><FiClock /> {doctor.provider?.experience || 'Experience not listed'}</p>
+                  <p><FiCheckCircle /> {doctor.provider?.specialization || doctor.provider?.description || 'Plant care'}</p>
 
                   <div className="doctor-card-footer">
-                    <strong>{doctor.fee}</strong>
-                    <Link to="/login">Consult Now <FiArrowRight /></Link>
+                    <strong>Contact for fees</strong>
+                    <Link to={`/request-service?type=consultation&providerId=${doctor._id}`}>Consult Now <FiArrowRight /></Link>
+                    {user && <Link to={`/messages/${doctor._id}`}>Message</Link>}
                   </div>
                 </div>
               </div>
@@ -142,7 +138,7 @@ function PlantDoctors() {
         <div className="container">
           <h2>Need Help with a Plant Problem?</h2>
           <p>Connect with a plant care expert and get guidance.</p>
-          <Link to="/login" className="btn">
+          <Link to="/request-service?type=consultation" className="btn">
             Get Plant Consultation <FiArrowRight />
           </Link>
         </div>

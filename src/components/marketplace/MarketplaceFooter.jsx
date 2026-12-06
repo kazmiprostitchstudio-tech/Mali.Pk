@@ -4,11 +4,9 @@ import {
   Leaf,
   MapPin,
   Phone,
-  Mail,
-  Facebook,
-  Instagram,
-  Twitter
+  Mail
 } from 'lucide-react';
+import { FiFacebook, FiInstagram, FiTwitter } from 'react-icons/fi';
 
 import './MarketplaceFooter.css';
 
@@ -35,15 +33,15 @@ function MarketplaceFooter() {
 
             <div className="market-footer-socials">
               <a href="https://facebook.com" target="_blank" rel="noreferrer">
-                <Facebook size={18} />
+                <FiFacebook size={18} />
               </a>
 
               <a href="https://instagram.com" target="_blank" rel="noreferrer">
-                <Instagram size={18} />
+                <FiInstagram size={18} />
               </a>
 
               <a href="https://twitter.com" target="_blank" rel="noreferrer">
-                <Twitter size={18} />
+                <FiTwitter size={18} />
               </a>
             </div>
           </div>

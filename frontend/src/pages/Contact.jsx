@@ -9,6 +9,7 @@ import {
   FiCheckCircle
 } from 'react-icons/fi'
 import '../App.css'
+import { api, jsonBody } from '../lib/api'
 
 function Contact() {
   const [form, setForm] = useState({
@@ -19,15 +20,26 @@ function Contact() {
   })
 
   const [submitted, setSubmitted] = useState(false)
+  const [message, setMessage] = useState('')
+  const [submitting, setSubmitting] = useState(false)
 
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value })
   }
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault()
-    setSubmitted(true)
-    setForm({ name: '', email: '', subject: '', message: '' })
+    setSubmitting(true)
+    setMessage('')
+    try {
+      await api('/services/contact', { method: 'POST', body: jsonBody(form) }, false)
+      setSubmitted(true)
+      setForm({ name: '', email: '', subject: '', message: '' })
+    } catch (error) {
+      setMessage(error.message)
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   return (
@@ -95,9 +107,10 @@ function Contact() {
             {submitted && (
               <div className="contact-success">
                 <FiCheckCircle />
-                Demo submission received! Backend connection is still pending.
+                Your message has been sent to the Mali.pk team.
               </div>
             )}
+            {message && <p role="alert" className="auth-message">{message}</p>}
 
             <form onSubmit={handleSubmit}>
               <label>Your Name</label>
@@ -139,7 +152,7 @@ function Contact() {
               />
 
               <button type="submit" className="btn contact-submit">
-                Send Message <FiSend />
+                {submitting ? 'Sending…' : 'Send Message'} <FiSend />
               </button>
             </form>
           </div>

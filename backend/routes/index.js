@@ -1,0 +1,22 @@
+import { Router } from 'express';
+import authRoutes from './authRoutes.js';
+import productRoutes from './productRoutes.js';
+import serviceRoutes from './serviceRoutes.js';
+import orderRoutes from './orderRoutes.js';
+import bookingRoutes from './bookingRoutes.js';
+import postRoutes from './postRoutes.js';
+import chatRoutes from './chatRoutes.js';
+import notificationRoutes from './notificationRoutes.js';
+import adminRoutes from './adminRoutes.js';
+
+const router = Router();
+router.use('/auth', authRoutes);
+router.use('/products', productRoutes);
+router.use('/services', serviceRoutes);
+router.use('/orders', orderRoutes);
+router.use('/bookings', bookingRoutes);
+router.use('/posts', postRoutes);
+router.use('/messages', chatRoutes);
+router.use('/notifications', notificationRoutes);
+router.use('/admin', adminRoutes);
+export default router;

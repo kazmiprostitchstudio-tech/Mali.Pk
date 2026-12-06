@@ -1,6 +1,6 @@
 
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import {
   FiMail,
   FiLock,
@@ -11,24 +11,45 @@ import {
   FiCheckCircle
 } from 'react-icons/fi'
 import '../App.css'
+import { useAuth } from '../context/authContext'
 
 function Login() {
+  const navigate = useNavigate()
+  const { signIn, signOut } = useAuth()
   const [role, setRole] = useState('Customer')
   const [showPassword, setShowPassword] = useState(false)
   const [rememberMe, setRememberMe] = useState(false)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [message, setMessage] = useState('')
+  const [submitting, setSubmitting] = useState(false)
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault()
-
-    if (!email || !password) {
-      setMessage('Please enter your email and password.')
-      return
+    setMessage('')
+    setSubmitting(true)
+    try {
+      const user = await signIn({ email, password, rememberMe })
+      const selectedRole = {
+        Customer: 'customer',
+        'Plant Doctor': 'plantdoctor',
+        Gardener: 'gardener',
+        'Nursery Vendor': 'nurseryvendor'
+      }[role]
+      if (user.role !== selectedRole) {
+        await signOut()
+        setMessage(`This account belongs to the ${user.role} role. Select the matching account type.`)
+        return
+      }
+      const destination = user.role === 'customer'
+        ? '/customer-dashboard'
+        : user.role === 'plantdoctor' ? '/plant-doctor-dashboard' : '/provider-dashboard'
+      navigate(destination, { replace: true })
+    } catch (error) {
+      setMessage(error.message)
+    } finally {
+      setSubmitting(false)
     }
-
-    setMessage('Demo login submitted. Backend authentication will be connected later.')
   }
 
   return (
@@ -141,7 +162,7 @@ function Login() {
             {message && <p className="auth-message">{message}</p>}
 
             <button type="submit" className="auth-submit">
-              Sign In <FiArrowRight />
+              {submitting ? 'Signing in…' : 'Sign In'} <FiArrowRight />
             </button>
           </form>
 

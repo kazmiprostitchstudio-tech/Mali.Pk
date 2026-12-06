@@ -6,7 +6,6 @@ import {
   FiHeart,
   FiUsers,
   FiArrowRight,
-  FiCheckCircle
 } from 'react-icons/fi'
 import '../App.css'
 

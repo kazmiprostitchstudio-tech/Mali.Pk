@@ -1,6 +1,7 @@
 
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import { api } from '../lib/api'
 import {
   FiUser,
   FiMail,
@@ -14,6 +15,8 @@ import {
   FiCheckCircle
 } from 'react-icons/fi'
 import '../App.css'
+
+const CURRENT_YEAR = new Date().getFullYear()
 
 function ProviderApplication() {
   const navigate = useNavigate()
@@ -30,6 +33,7 @@ function ProviderApplication() {
   const [profilePhoto, setProfilePhoto] = useState(null)
   const [documents, setDocuments] = useState([])
   const [message, setMessage] = useState('')
+  const [submitting, setSubmitting] = useState(false)
 
   const handleChange = (e) => {
     setFormData({
@@ -38,7 +42,7 @@ function ProviderApplication() {
     })
   }
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault()
     setMessage('')
 
@@ -52,7 +56,24 @@ function ProviderApplication() {
       return
     }
 
-    navigate('/application-status')
+    setSubmitting(true)
+    try {
+      const payload = new FormData()
+      payload.append('providerType', providerType)
+      Object.entries(formData).forEach(([key, value]) => payload.append(key, value))
+      payload.append('profilePhoto', profilePhoto)
+      documents.forEach((file) => payload.append('documents', file))
+      const result = await api('/services/applications', {
+        method: 'POST',
+        body: payload
+      }, false)
+      sessionStorage.setItem('malli.applicationReference', result.application.reference)
+      navigate('/application-status', { state: { reference: result.application.reference } })
+    } catch (error) {
+      setMessage(error.message)
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   return (
@@ -230,7 +251,7 @@ function ProviderApplication() {
           )}
 
           <button type="submit" className="provider-submit">
-            Submit Application <FiArrowRight />
+            {submitting ? 'Submitting…' : 'Submit Application'} <FiArrowRight />
           </button>
 
           <p className="provider-pending-note">
@@ -242,7 +263,7 @@ function ProviderApplication() {
       </main>
 
       <footer className="provider-footer">
-        © {new Date().getFullYear()} Mali.pk. Growing greener, together.
+        © {CURRENT_YEAR} Mali.pk. Growing greener, together.
       </footer>
     </div>
   )

@@ -1,8 +1,8 @@
 
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
   FiSearch,
-  FiStar,
   FiMapPin,
   FiCheckCircle,
   FiScissors,
@@ -11,41 +11,36 @@ import {
   FiArrowRight
 } from 'react-icons/fi'
 import '../App.css'
-
-const gardeners = [
-  {
-    name: 'Muhammad Usman',
-    service: 'Home Garden Maintenance',
-    experience: '7 Years Experience',
-    location: 'Karachi',
-    rating: '4.9',
-    reviews: '85 Reviews',
-    price: 'Rs. 2,000 / Visit',
-    image: 'https://images.unsplash.com/photo-1599685315640-7ec6c7e7f4d5?w=600'
-  },
-  {
-    name: 'Ali Hassan',
-    service: 'Landscape & Lawn Design',
-    experience: '5 Years Experience',
-    location: 'Lahore',
-    rating: '4.8',
-    reviews: '64 Reviews',
-    price: 'Rs. 2,500 / Visit',
-    image: 'https://images.unsplash.com/photo-1622383563227-04401ab4e5ea?w=600'
-  },
-  {
-    name: 'Bilal Ahmed',
-    service: 'Plant Care & Pruning',
-    experience: '6 Years Experience',
-    location: 'Islamabad',
-    rating: '5.0',
-    reviews: '102 Reviews',
-    price: 'Rs. 1,800 / Visit',
-    image: 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=600'
-  }
-]
+import { api } from '../lib/api'
 
 function FindGardener() {
+  const [gardeners, setGardeners] = useState([])
+  const [searchText, setSearchText] = useState('')
+  const [city, setCity] = useState('')
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+
+  useEffect(() => {
+    let active = true
+    async function loadGardeners() {
+      setLoading(true)
+      setError('')
+      try {
+        const query = new URLSearchParams({ type: 'gardener' })
+        if (searchText.trim()) query.set('search', searchText.trim())
+        if (city) query.set('city', city)
+        const result = await api(`/services/providers?${query}`)
+        if (active) setGardeners(result.items)
+      } catch (requestError) {
+        if (active) setError(requestError.message)
+      } finally {
+        if (active) setLoading(false)
+      }
+    }
+    loadGardeners()
+    return () => { active = false }
+  }, [searchText, city])
+
   return (
     <div className="site-wrapper">
 
@@ -58,17 +53,21 @@ function FindGardener() {
             care, landscaping, pruning and maintenance.
           </p>
 
-          <div className="gardener-search">
+          <form className="gardener-search" onSubmit={(event) => event.preventDefault()}>
             <FiSearch />
-            <input placeholder="Search by service or gardener..." />
-            <select defaultValue="">
-              <option value="" disabled>Select City</option>
-              <option>Karachi</option>
-              <option>Lahore</option>
-              <option>Islamabad</option>
+            <input
+              placeholder="Search by service or gardener..."
+              value={searchText}
+              onChange={(event) => setSearchText(event.target.value)}
+            />
+            <select value={city} onChange={(event) => setCity(event.target.value)}>
+              <option value="">All cities</option>
+              <option value="Karachi">Karachi</option>
+              <option value="Lahore">Lahore</option>
+              <option value="Islamabad">Islamabad</option>
             </select>
-            <button>Search</button>
-          </div>
+            <button type="submit">Search</button>
+          </form>
         </div>
       </section>
 
@@ -115,28 +114,27 @@ function FindGardener() {
             <p>Find gardening support for your home and outdoor spaces.</p>
           </div>
 
+          {loading && <p role="status">Loading gardeners…</p>}
+          {error && <p role="alert">{error}</p>}
+          {!loading && !error && gardeners.length === 0 && <p>No approved gardeners match your search yet.</p>}
           <div className="gardener-grid">
-            {gardeners.map((gardener, index) => (
-              <div className="gardener-card" key={index}>
-                <img src={gardener.image} alt={gardener.name} />
+            {gardeners.map((gardener) => (
+              <div className="gardener-card" key={gardener._id}>
+                <img src={gardener.provider?.profilePhoto || '/favicon.svg'} alt={gardener.fullName} />
 
                 <div className="gardener-card-content">
-                  <div className="gardener-rating">
-                    <FiStar /> {gardener.rating}
-                    <span>{gardener.reviews}</span>
-                  </div>
+                  <h3>{gardener.fullName}</h3>
+                  <p className="gardener-service">{gardener.provider?.specialization || 'Gardening professional'}</p>
 
-                  <h3>{gardener.name}</h3>
-                  <p className="gardener-service">{gardener.service}</p>
-
-                  <p><FiCheckCircle /> {gardener.experience}</p>
-                  <p><FiMapPin /> {gardener.location}</p>
+                  <p><FiCheckCircle /> {gardener.provider?.experience || 'Experience not listed'}</p>
+                  <p><FiMapPin /> {gardener.provider?.city || 'Pakistan'}</p>
 
                   <div className="gardener-card-footer">
-                    <strong>{gardener.price}</strong>
-                    <Link to="/login">
+                    <strong>Contact for pricing</strong>
+                    <Link to={`/request-service?type=gardener&providerId=${gardener._id}`}>
                       Book Now <FiArrowRight />
                     </Link>
+                    <Link to={`/messages/${gardener._id}`}>Message</Link>
                   </div>
                 </div>
               </div>

@@ -1,0 +1,25 @@
+import { Router } from 'express';
+import { allowRoles } from '../middlewares/roleMiddleware.js';
+import { protect } from '../middlewares/authMiddleware.js';
+import {
+  createProduct,
+  deleteProduct,
+  getProduct,
+  listProducts,
+  listMyProducts,
+  toggleWishlist,
+  updateProduct,
+  wishlist
+} from '../controllers/productController.js';
+import { asyncHandler } from '../utils/apiResponse.js';
+
+const router = Router();
+router.get('/', asyncHandler(listProducts));
+router.get('/mine', protect, allowRoles('nurseryvendor', 'admin'), asyncHandler(listMyProducts));
+router.get('/wishlist', protect, asyncHandler(wishlist));
+router.put('/:id/wishlist', protect, asyncHandler(toggleWishlist));
+router.get('/:id', asyncHandler(getProduct));
+router.post('/', protect, allowRoles('nurseryvendor', 'admin'), asyncHandler(createProduct));
+router.patch('/:id', protect, allowRoles('nurseryvendor', 'admin'), asyncHandler(updateProduct));
+router.delete('/:id', protect, allowRoles('nurseryvendor', 'admin'), asyncHandler(deleteProduct));
+export default router;

@@ -1,5 +1,5 @@
 
-import React, { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   FiGrid,
   FiUser,
@@ -15,12 +15,11 @@ import {
   FiX,
   FiFeather,
   FiArrowUpRight,
-  FiClock,
-  FiCheckCircle,
-  FiPlus,
   FiSearch
 } from 'react-icons/fi';
-import { Link } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
+import { api, jsonBody } from '../lib/api';
+import { useAuth } from '../context/authContext';
 import '../App.css';
 
 const menuItems = [
@@ -36,227 +35,224 @@ const menuItems = [
 ];
 
 function CustomerDashboard() {
+  const navigate = useNavigate();
+  const { user: account, setUser, signOut } = useAuth();
   const [activeMenu, setActiveMenu] = useState('Overview');
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [profile, setProfile] = useState({
-  fullName: 'Green Lover',
-  email: 'customer@example.com',
-  phone: '',
-  city: '',
-  address: ''
-});
+  const [profile, setProfile] = useState({ fullName: '', email: '', phone: '', city: '', address: '' });
+  const [editProfile, setEditProfile] = useState(false);
+  const [orders, setOrders] = useState([]);
+  const [selectedOrder, setSelectedOrder] = useState(null);
+  const [bookings, setBookings] = useState([]);
+  const [selectedBooking, setSelectedBooking] = useState(null);
+  const [consultations, setConsultations] = useState([]);
+  const [selectedConsultation, setSelectedConsultation] = useState(null);
+  const [notifications, setNotifications] = useState([]);
+  const [complaints, setComplaints] = useState([]);
+  const [settings, setSettings] = useState({});
+  const [wishlist, setWishlist] = useState([]);
+  const [requestError, setRequestError] = useState('');
+  const [loading, setLoading] = useState(true);
 
-const [editProfile, setEditProfile] = useState(false);
+  useEffect(() => {
+    let active = true;
+    async function loadDashboard() {
+      try {
+        const [accountResult, orderResult, bookingResult, notificationResult, complaintResult, wishlistResult] = await Promise.all([
+          api('/auth/me'),
+          api('/orders'),
+          api('/bookings'),
+          api('/notifications'),
+          api('/notifications/complaints'),
+          api('/products/wishlist')
+        ]);
+        if (!active) return;
+        const currentUser = accountResult.user;
+        setUser(currentUser);
+        setProfile({
+          fullName: currentUser.fullName || '',
+          email: currentUser.email || '',
+          phone: currentUser.phone || '',
+          city: currentUser.provider?.city || '',
+          address: currentUser.address || ''
+        });
+        setSettings(currentUser.settings || {});
+        setOrders(orderResult.items.map((order) => ({
+          id: order._id,
+          product: order.items.map((item) => item.name).join(', '),
+          category: order.items.map((item) => item.product?.category).filter(Boolean).join(', '),
+          date: new Date(order.createdAt).toLocaleDateString('en-PK'),
+          quantity: order.items.reduce((sum, item) => sum + item.quantity, 0),
+          amount: `Rs. ${Number(order.total).toLocaleString('en-PK')}`,
+          payment: order.paymentMethod === 'cash-on-delivery' ? 'Cash on Delivery' : order.paymentMethod,
+          status: order.status
+        })));
+        const bookingItems = bookingResult.items;
+        setBookings(bookingItems.filter((item) => item.serviceType === 'gardener').map((item) => ({
+          id: item._id,
+          gardener: item.provider?.fullName || 'Awaiting provider assignment',
+          service: item.service,
+          date: new Date(item.scheduledAt).toLocaleDateString('en-PK'),
+          time: new Date(item.scheduledAt).toLocaleTimeString('en-PK', { hour: '2-digit', minute: '2-digit' }),
+          charges: item.price ? `Rs. ${Number(item.price).toLocaleString('en-PK')}` : 'Pending quote',
+          status: item.status,
+          raw: item
+        })));
+        setConsultations(bookingItems.filter((item) => item.serviceType === 'consultation').map((item) => ({
+          id: item._id,
+          doctor: item.provider?.fullName || 'Not assigned',
+          problem: item.issue || item.service,
+          date: new Date(item.scheduledAt).toLocaleDateString('en-PK'),
+          status: item.status,
+          diagnosis: item.diagnosis || 'No diagnosis has been added yet.',
+          treatment: item.treatment || 'Treatment instructions will appear here after the doctor responds.',
+          image: item.images?.[0] || '/favicon.svg'
+        })));
+        setNotifications(notificationResult.items.map((item) => ({
+          ...item,
+          id: item._id,
+          date: new Date(item.createdAt).toLocaleDateString('en-PK'),
+          unread: !item.readAt
+        })));
+        setComplaints(complaintResult.items.map((item) => ({
+          ...item,
+          id: item._id,
+          date: new Date(item.createdAt).toLocaleDateString('en-PK')
+        })));
+        setWishlist(wishlistResult.items.map((item) => ({
+          ...item,
+          id: item._id,
+          name: item.name,
+          price: `Rs. ${Number(item.price).toLocaleString('en-PK')}`,
+          image: item.images?.[0] || '/favicon.svg'
+        })));
+      } catch (error) {
+        if (active) setRequestError(error.message);
+      } finally {
+        if (active) setLoading(false);
+      }
+    }
+    loadDashboard();
+    return () => { active = false; };
+  }, [setUser]);
 
-const [orders] = useState([
-  {
-    id: 'MALI-1024',
-    product: 'Monstera Deliciosa',
-    category: 'Indoor Plant',
-    date: '04 December 2026',
-    quantity: 2,
-    amount: 'Rs. 3,500',
-    payment: 'Cash on Delivery',
-    status: 'Processing'
-  },
-  {
-    id: 'MALI-1023',
-    product: 'Peace Lily',
-    category: 'Flowering Plant',
-    date: '02 December 2026',
-    quantity: 1,
-    amount: 'Rs. 1,800',
-    payment: 'Cash on Delivery',
-    status: 'Delivered'
-  },
-  {
-    id: 'MALI-1022',
-    product: 'Garden Soil Mix',
-    category: 'Gardening Supplies',
-    date: '28 November 2026',
-    quantity: 3,
-    amount: 'Rs. 2,400',
-    payment: 'Cash on Delivery',
-    status: 'Pending'
-  }
-]);
+  const handleProfileChange = (e) => {
+    const { name, value } = e.target;
+    setProfile((prev) => ({ ...prev, [name]: value }));
+  };
 
-const [selectedOrder, setSelectedOrder] = useState(null);
-
-const [bookings, setBookings] = useState([
-  {
-    id: 'BOOK-1001',
-    gardener: 'Ahmed Garden Care',
-    service: 'Garden Maintenance',
-    date: '06 December 2026',
-    time: '10:00 AM',
-    charges: 'Rs. 2,500',
-    status: 'Confirmed'
-  },
-  {
-    id: 'BOOK-1002',
-    gardener: 'Green Touch Services',
-    service: 'Lawn Cleaning',
-    date: '08 December 2026',
-    time: '02:00 PM',
-    charges: 'Rs. 1,800',
-    status: 'Pending'
-  },
-  {
-    id: 'BOOK-1003',
-    gardener: 'Nature Garden Experts',
-    service: 'Plant Care',
-    date: '29 November 2026',
-    time: '11:30 AM',
-    charges: 'Rs. 1,500',
-    status: 'Completed'
-  }
-]);
-
-const [selectedBooking, setSelectedBooking] = useState(null);
-const [consultations, setConsultations] = useState([
-  {
-    id: 'CONS-1001',
-    doctor: 'Dr. Ayesha Khan',
-    problem: 'Yellow Leaves on Money Plant',
-    date: '04 December 2026',
-    status: 'Completed',
-    diagnosis: 'Possible overwatering and poor drainage.',
-    treatment: 'Reduce watering, ensure proper drainage, and keep the plant in indirect sunlight.',
-    image: 'https://images.unsplash.com/photo-1501004318641-b39e6451bec6?w=500'
-  },
-  {
-    id: 'CONS-1002',
-    doctor: 'Dr. Ahmed Raza',
-    problem: 'White Spots on Rose Plant',
-    date: '03 December 2026',
-    status: 'In Review',
-    diagnosis: 'Doctor is reviewing your plant symptoms.',
-    treatment: 'Treatment instructions will be available after the review.',
-    image: 'https://images.unsplash.com/photo-1497250681960-ef046c08a56e?w=500'
-  },
-  {
-    id: 'CONS-1003',
-    doctor: 'Not Assigned',
-    problem: 'Tomato Plant Leaves Curling',
-    date: '02 December 2026',
-    status: 'Pending',
-    diagnosis: 'Waiting for a Plant Doctor.',
-    treatment: 'Please wait for the doctor to review your request.',
-    image: 'https://images.unsplash.com/photo-1592841200221-a6898f307baa?w=500'
-  }
-]);
-
-const [selectedConsultation, setSelectedConsultation] = useState(null);
-const [notifications, setNotifications] = useState([
-    
-  {
-    id: 1,
-    title: 'Order Confirmed',
-    message: 'Your order ORD-1001 has been confirmed successfully.',
-    date: 'Today',
-    type: 'order',
-    unread: true
-  },
-  {
-    id: 2,
-    title: 'Booking Confirmed',
-    message: 'Your gardener service booking has been confirmed.',
-    date: 'Yesterday',
-    type: 'booking',
-    unread: true
-  },
-  {
-    id: 3,
-    title: 'Plant Consultation Update',
-    message: 'Dr. Ayesha Khan has completed your plant consultation.',
-    date: '2 days ago',
-    type: 'consultation',
-    unread: false
-  },
-  {
-    id: 4,
-    title: 'Welcome to Mali.pk',
-    message: 'Thank you for joining our gardening community.',
-    date: '3 days ago',
-    type: 'general',
-    unread: false
-  }
-]);
-const [complaints, setComplaints] = useState([
-  {
-    id: 1,
-    subject: 'Order delivery delay',
-    category: 'Order Issue',
-    message: 'My order has not arrived yet.',
-    date: '2026-12-02',
-    status: 'In Progress'
-  },
-  {
-    id: 2,
-    subject: 'Gardener booking query',
-    category: 'Booking Issue',
-    message: 'I need an update about my gardener booking.',
-    date: '2026-12-03',
-    status: 'Resolved'
-  }
-]);
-const [settings, setSettings] = useState({
-  emailNotifications: true,
-  orderUpdates: true,
-  bookingUpdates: true,
-  consultationUpdates: true
-});
-const [wishlist, setWishlist] = useState([
-  {
-    id: 1,
-    name: 'Monstera Deliciosa',
-    category: 'Indoor Plant',
-    price: 'Rs. 3,500',
-    image: 'https://images.unsplash.com/photo-1614594975525-e45190c55d0b?w=500'
-  },
-  {
-    id: 2,
-    name: 'Peace Lily',
-    category: 'Flowering Plant',
-    price: 'Rs. 1,800',
-    image: 'https://images.unsplash.com/photo-1593691509543-c55fb32e5cee?w=500'
-  },
-  {
-    id: 3,
-    name: 'Snake Plant',
-    category: 'Air Purifying Plant',
-    price: 'Rs. 2,200',
-    image: 'https://images.unsplash.com/photo-1593482892290-f54927ae2c7e?w=500'
-  },
-  {
-    id: 4,
-    name: 'Garden Soil Mix',
-    category: 'Gardening Supplies',
-    price: 'Rs. 800',
-    image: 'https://images.unsplash.com/photo-1589923188900-85dae523342b?w=500'
-  }
-]);
-
-
-
-const handleProfileChange = (e) => {
-  const { name, value } = e.target;
-  setProfile((prev) => ({ ...prev, [name]: value }));
-};
+  const saveProfile = async () => {
+    setRequestError('');
+    try {
+      const result = await api('/auth/me', {
+        method: 'PATCH',
+        body: jsonBody({ fullName: profile.fullName, phone: profile.phone, city: profile.city, address: profile.address })
+      });
+      setProfile((prev) => ({
+        ...prev,
+        fullName: result.user.fullName,
+        phone: result.user.phone,
+        city: result.user.city,
+        address: result.user.address
+      }));
+      setUser(result.user);
+      setEditProfile(false);
+    } catch (error) {
+      setRequestError(error.message);
+    }
+  };
 
   const stats = [
-    { title: 'Total Orders', value: '08', icon: <FiShoppingBag />, note: 'All your purchases' },
-    { title: 'My Bookings', value: '03', icon: <FiCalendar />, note: 'Gardening services' },
-    { title: 'Consultations', value: '05', icon: <FiMessageCircle />, note: 'Plant doctor sessions' },
-    { title: 'Wishlist Items', value: '12', icon: <FiHeart />, note: 'Saved favourites' }
+    { title: 'Total Orders', value: orders.length, icon: <FiShoppingBag />, note: 'All your purchases' },
+    { title: 'My Bookings', value: bookings.length, icon: <FiCalendar />, note: 'Gardening services' },
+    { title: 'Consultations', value: consultations.length, icon: <FiMessageCircle />, note: 'Plant doctor sessions' },
+    { title: 'Wishlist Items', value: wishlist.length, icon: <FiHeart />, note: 'Saved favourites' }
   ];
 
   const activities = [
-    { title: 'Order #MALI-1024', detail: 'Your plant order is being processed.', status: 'Processing', date: 'Today' },
-    { title: 'Gardener Booking', detail: 'Your garden maintenance request.', status: 'Confirmed', date: 'Yesterday' },
-    { title: 'Plant Consultation', detail: 'Your doctor has replied to your query.', status: 'Completed', date: '2 days ago' }
-  ];
+    ...orders.slice(0, 3).map((order) => ({
+      title: `Order ${order.id.slice(-8)}`,
+      detail: order.product,
+      status: order.status,
+      date: order.date
+    })),
+    ...bookings.slice(0, 3).map((booking) => ({
+      title: booking.service,
+      detail: booking.gardener,
+      status: booking.status,
+      date: booking.date
+    })),
+    ...consultations.slice(0, 3).map((consultation) => ({
+      title: consultation.problem,
+      detail: consultation.doctor,
+      status: consultation.status,
+      date: consultation.date
+    }))
+  ].slice(0, 5);
+
+  const cancelBooking = async (booking) => {
+    setRequestError('');
+    try {
+      await api(`/bookings/${booking.id}`, { method: 'PATCH', body: jsonBody({ status: 'cancelled' }) });
+      setBookings((items) => items.map((item) => item.id === booking.id ? { ...item, status: 'cancelled' } : item));
+      setSelectedBooking((item) => item ? { ...item, status: 'cancelled' } : item);
+    } catch (error) {
+      setRequestError(error.message);
+    }
+  };
+
+  const updateSettings = async (key, value) => {
+    const updatedSettings = { ...settings, [key]: value };
+    setRequestError('');
+    try {
+      const result = await api('/auth/me', { method: 'PATCH', body: jsonBody({ settings: updatedSettings }) });
+      setSettings(result.user.settings);
+      setUser(result.user);
+    } catch (error) {
+      setRequestError(error.message);
+    }
+  };
+
+  const submitComplaint = async (event) => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const values = new FormData(form);
+    setRequestError('');
+    try {
+      const result = await api('/notifications/complaints', {
+        method: 'POST',
+        body: jsonBody({
+          subject: values.get('subject'),
+          category: values.get('category'),
+          message: values.get('message')
+        })
+      });
+      setComplaints((items) => [{ ...result.complaint, id: result.complaint._id, date: new Date(result.complaint.createdAt).toLocaleDateString('en-PK') }, ...items]);
+      form.reset();
+    } catch (error) {
+      setRequestError(error.message);
+    }
+  };
+
+  const markNotificationRead = async (item) => {
+    setRequestError('');
+    try {
+      await api(`/notifications/${item.id}/read`, { method: 'PATCH' });
+      setNotifications((items) => items.map((notification) => notification.id === item.id ? { ...notification, unread: false } : notification));
+    } catch (error) {
+      setRequestError(error.message);
+    }
+  };
+
+  const removeFromWishlist = async (item) => {
+    setRequestError('');
+    try {
+      await api(`/products/${item.id}/wishlist`, { method: 'PUT' });
+      setWishlist((items) => items.filter((product) => product.id !== item.id));
+    } catch (error) {
+      setRequestError(error.message);
+    }
+  };
 
   const renderContent = () => {
 
@@ -274,6 +270,7 @@ const handleProfileChange = (e) => {
       </div>
 
       <div className="customer-orders-list">
+        {consultations.length === 0 && <p>You have not requested a plant consultation yet.</p>}
         {consultations.map((consultation) => (
           <div className="customer-order-card" key={consultation.id}>
             <div className="customer-order-product-icon">
@@ -377,23 +374,10 @@ if (activeMenu === 'Plant Consultations' && selectedConsultation) {
             <p><strong>Charges:</strong> {selectedBooking.charges}</p>
             <p><strong>Status:</strong> {selectedBooking.status}</p>
 
-            {selectedBooking.status !== 'Completed' &&
-              selectedBooking.status !== 'Cancelled' && (
+            {['pending', 'confirmed'].includes(selectedBooking.status) && (
                 <button
                   className="customer-profile-save"
-                  onClick={() => {
-                    setBookings((prev) =>
-                      prev.map((booking) =>
-                        booking.id === selectedBooking.id
-                          ? { ...booking, status: 'Cancelled' }
-                          : booking
-                      )
-                    );
-                    setSelectedBooking({
-                      ...selectedBooking,
-                      status: 'Cancelled'
-                    });
-                  }}
+                  onClick={() => cancelBooking(selectedBooking)}
                 >
                   Cancel Booking
                 </button>
@@ -401,6 +385,7 @@ if (activeMenu === 'Plant Consultations' && selectedConsultation) {
           </div>
         ) : (
           <div className="customer-orders-list">
+            {bookings.length === 0 && <p>No gardener bookings yet. Find a professional and request a service.</p>}
             {bookings.map((booking) => (
               <div className="customer-order-card" key={booking.id}>
                 <div className="customer-order-product-icon">
@@ -445,9 +430,7 @@ if (activeMenu === 'Settings') {
           <div>
             <span className="customer-eyebrow">ACCOUNT PREFERENCES</span>
             <h2>Settings</h2>
-            <p className="customer-orders-subtitle">
-              Manage your notification preferences.
-            </p>
+            <p className="customer-orders-subtitle">Manage your notification preferences.</p>
           </div>
         </div>
 
@@ -470,13 +453,8 @@ if (activeMenu === 'Settings') {
               <label className="customer-setting-toggle">
                 <input
                   type="checkbox"
-                  checked={settings[item.key]}
-                  onChange={(e) =>
-                    setSettings((prev) => ({
-                      ...prev,
-                      [item.key]: e.target.checked
-                    }))
-                  }
+                  checked={settings[item.key] ?? true}
+                  onChange={(e) => updateSettings(item.key, e.target.checked)}
                 />
                 <span className="customer-setting-slider"></span>
               </label>
@@ -484,7 +462,7 @@ if (activeMenu === 'Settings') {
           ))}
 
           <div className="customer-settings-note">
-            Your preferences are currently saved for this demo session only.
+            Your preferences are saved to your account.
           </div>
         </div>
       </div>
@@ -510,33 +488,7 @@ if (activeMenu === 'Complaints & Support') {
 
         <form
           className="customer-complaint-form"
-          onSubmit={(e) => {
-            e.preventDefault();
-
-            const form = e.currentTarget;
-            const formData = new FormData(form);
-
-            const subject = formData.get('subject');
-            const category = formData.get('category');
-            const message = formData.get('message');
-
-            if (!subject || !category || !message) return;
-
-            setComplaints((prev) => [
-              {
-                id: Date.now(),
-                subject,
-                category,
-                message,
-                date: new Date().toISOString().slice(0, 10),
-                status: 'Pending'
-              },
-              ...prev
-            ]);
-
-            form.reset();
-            alert('Your complaint has been submitted successfully (Demo).');
-          }}
+          onSubmit={submitComplaint}
         >
           <h3>Submit a New Complaint</h3>
 
@@ -611,7 +563,7 @@ if (activeMenu === 'Notifications') {
                 {item.type === 'order' && <FiShoppingBag />}
                 {item.type === 'booking' && <FiCalendar />}
                 {item.type === 'consultation' && <FiMessageCircle />}
-                {item.type === 'general' && <FiBell />}
+                {item.type === 'system' && <FiBell />}
               </div>
 
               <div className="customer-notification-content">
@@ -623,17 +575,7 @@ if (activeMenu === 'Notifications') {
                 <p>{item.message}</p>
 
                 {item.unread && (
-                  <button
-                    onClick={() =>
-                      setNotifications((prev) =>
-                        prev.map((notification) =>
-                          notification.id === item.id
-                            ? { ...notification, unread: false }
-                            : notification
-                        )
-                      )
-                    }
-                  >
+                  <button onClick={() => markNotificationRead(item)}>
                     Mark as read
                   </button>
                 )}
@@ -688,21 +630,13 @@ if (activeMenu === 'Wishlist') {
 
                   <div className="customer-wishlist-actions">
                     <button
-                      onClick={() =>
-                        setWishlist((prev) =>
-                          prev.filter((product) => product.id !== item.id)
-                        )
-                      }
+                      onClick={() => removeFromWishlist(item)}
                     >
                       <FiHeart /> Remove
                     </button>
 
-                    <button
-                      onClick={() =>
-                        alert(`${item.name} added to cart (Demo)`)
-                      }
-                    >
-                      <FiShoppingBag /> Add to Cart
+                    <button onClick={() => navigate(`/marketplace?product=${item.id}`)}>
+                      <FiShoppingBag /> Shop
                     </button>
                   </div>
                 </div>
@@ -753,6 +687,7 @@ if (activeMenu === 'My Orders') {
           </div>
         ) : (
           <div className="customer-orders-list">
+            {orders.length === 0 && <p>You have not placed any orders yet. Visit the marketplace to explore products.</p>}
             {orders.map((order) => (
               <div className="customer-order-card" key={order.id}>
                 <div className="customer-order-product-icon">
@@ -799,7 +734,7 @@ if (activeMenu === 'My Orders') {
           <h2>My Profile</h2>
         </div>
 
-        <button onClick={() => setEditProfile(!editProfile)}>
+        <button onClick={() => setEditProfile((editing) => !editing)}>
           {editProfile ? 'Cancel' : 'Edit Profile'}
         </button>
       </div>
@@ -830,7 +765,7 @@ if (activeMenu === 'My Orders') {
             type="email"
             value={profile.email}
             onChange={handleProfileChange}
-            disabled={!editProfile}
+            disabled
           />
         </div>
 
@@ -871,7 +806,7 @@ if (activeMenu === 'My Orders') {
       {editProfile && (
         <button
           className="customer-profile-save"
-          onClick={() => setEditProfile(false)}
+          onClick={saveProfile}
         >
           Save Changes
         </button>
@@ -895,7 +830,7 @@ if (activeMenu === 'My Orders') {
         <div className="customer-welcome">
           <div>
             <span className="customer-eyebrow">CUSTOMER PORTAL</span>
-            <h1>Welcome back, Green Lover! <span>🌿</span></h1>
+            <h1>Welcome back, {account?.fullName || 'Customer'}! <span>🌿</span></h1>
             <p>Here's what's happening with your garden and orders.</p>
           </div>
           <div className="customer-welcome-icon"><FiFeather /></div>
@@ -934,7 +869,7 @@ if (activeMenu === 'My Orders') {
                     <p>{item.detail}</p>
                     <span>{item.date}</span>
                   </div>
-                  <span className={`customer-status ${item.status === 'Confirmed' ? 'confirmed' : item.status === 'Completed' ? 'completed' : ''}`}>
+                  <span className={`customer-status ${item.status.toLowerCase()}`}>
                     {item.status}
                   </span>
                 </div>
@@ -945,12 +880,12 @@ if (activeMenu === 'My Orders') {
           <section className="customer-panel customer-quick-panel">
             <span className="customer-eyebrow">QUICK ACCESS</span>
             <h2>What would you like to do?</h2>
-            <button onClick={() => setActiveMenu('Plant Consultations')}>
+            <button onClick={() => navigate('/request-service?type=consultation')}>
               <span><FiMessageCircle /></span>
               <div><strong>Consult a Plant Doctor</strong><small>Get help with plant problems</small></div>
               <FiArrowUpRight />
             </button>
-            <button onClick={() => setActiveMenu('My Bookings')}>
+            <button onClick={() => navigate('/request-service?type=gardener')}>
               <span><FiCalendar /></span>
               <div><strong>Book a Gardener</strong><small>Find professional garden care</small></div>
               <FiArrowUpRight />
@@ -964,11 +899,11 @@ if (activeMenu === 'My Orders') {
         </div>
 
         <section className="customer-tip">
-          <div className="customer-tip-icon"><FiFeather /></div>
+          <div className="customer-tip-icon"><FiMessageCircle /></div>
           <div>
-            <span>GARDENING TIP OF THE DAY</span>
-            <h3>Healthy plants start with healthy soil.</h3>
-            <p>Check soil moisture before watering to help keep your plants thriving.</p>
+            <span>GARDENING COMMUNITY</span>
+            <h3>Learn and share with plant lovers.</h3>
+            <button type="button" onClick={() => navigate('/community')}>Visit community</button>
           </div>
         </section>
       </>
@@ -985,8 +920,8 @@ if (activeMenu === 'My Orders') {
         </div>
 
         <div className="customer-user-card">
-          <div className="customer-avatar">G</div>
-          <div><strong>Green Lover</strong><small>Customer Account</small></div>
+          <div className="customer-avatar">{(account?.fullName || 'U').charAt(0).toUpperCase()}</div>
+          <div><strong>{account?.fullName || 'Customer'}</strong><small>Customer Account</small></div>
         </div>
 
         <span className="customer-menu-label">MAIN MENU</span>
@@ -1001,7 +936,7 @@ if (activeMenu === 'My Orders') {
               }}
             >
               {item.icon}<span>{item.label}</span>
-              {item.label === 'Notifications' && <i>3</i>}
+              {item.label === 'Notifications' && notifications.some((notification) => notification.unread) && <i>{notifications.filter((notification) => notification.unread).length}</i>}
             </button>
           ))}
         </nav>
@@ -1013,7 +948,9 @@ if (activeMenu === 'My Orders') {
             <p>We're here to support your gardening journey.</p>
             <button onClick={() => setActiveMenu('Complaints & Support')}>Get Support <FiArrowUpRight /></button>
           </div>
-          <Link to="/"><FiLogOut /> Back to Website</Link>
+          <button type="button" onClick={async () => { await signOut(); navigate('/login', { replace: true }); }}>
+            <FiLogOut /> Sign Out
+          </button>
         </div>
       </aside>
 
@@ -1028,16 +965,18 @@ if (activeMenu === 'My Orders') {
           </div>
           <div className="customer-topbar-right">
             <button className="customer-notification-button" onClick={() => setActiveMenu('Notifications')}>
-              <FiBell /><i>3</i>
+              <FiBell />{notifications.some((notification) => notification.unread) && <i>{notifications.filter((notification) => notification.unread).length}</i>}
             </button>
             <div className="customer-topbar-user">
-              <div className="customer-avatar small">G</div>
-              <div><strong>Green Lover</strong><small>Customer</small></div>
+              <div className="customer-avatar small">{(account?.fullName || 'U').charAt(0).toUpperCase()}</div>
+              <div><strong>{account?.fullName || 'Customer'}</strong><small>Customer</small></div>
             </div>
           </div>
         </header>
 
         <div className="customer-dashboard-content">
+          {loading && <p role="status">Loading your account data…</p>}
+          {requestError && <p role="alert" className="dashboard-error">{requestError}</p>}
           {renderContent()}
         </div>
       </main>

@@ -1,5 +1,8 @@
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { api, jsonBody } from '../lib/api';
+import { useAuth } from '../context/authContext';
 import {
     FiGrid,
     FiUser,
@@ -16,101 +19,143 @@ import {
 } from 'react-icons/fi';
 
 const PlantDoctorDashboard = () => {
+    const navigate = useNavigate();
+    const { user, setUser, signOut } = useAuth();
     const [activeMenu, setActiveMenu] = useState('Overview');
     const [sidebarOpen, setSidebarOpen] = useState(false);
-    const [consultations, setConsultations] = useState([
-        {
-            id: 1,
-            patient: 'Ali Ahmed',
-            plant: 'Money Plant',
-            issue: 'Yellow leaves and weak growth',
-            date: '2026-12-02',
-            status: 'Pending'
-        },
-        {
-            id: 2,
-            patient: 'Sara Khan',
-            plant: 'Rose Plant',
-            issue: 'White spots on leaves',
-            date: '2026-12-03',
-            status: 'In Progress'
-        },
-        {
-            id: 3,
-            patient: 'Ahmed Raza',
-            plant: 'Snake Plant',
-            issue: 'Leaves turning brown',
-            date: '2026-12-04',
-            status: 'Completed'
-        }
-    ]);
-    const [appointments, setAppointments] = useState([
-  {
-    id: 1,
-    patient: 'Ali Ahmed',
-    service: 'Money Plant Consultation',
-    date: '2026-12-05',
-    time: '10:00 AM',
-    status: 'Confirmed'
-  },
-  {
-    id: 2,
-    patient: 'Sara Khan',
-    service: 'Rose Plant Treatment',
-    date: '2026-12-06',
-    time: '12:30 PM',
-    status: 'Pending'
-  },
-  {
-    id: 3,
-    patient: 'Ahmed Raza',
-    service: 'Plant Health Checkup',
-    date: '2026-12-07',
-    time: '03:00 PM',
-    status: 'Confirmed'
-  }
-]);
-const [patients, setPatients] = useState([
-  {
-    id: 1,
-    name: 'Ali Ahmed',
-    email: 'ali@example.com',
-    phone: '03001234567',
-    plant: 'Money Plant',
-    consultations: 3
-  },
-  {
-    id: 2,
-    name: 'Sara Khan',
-    email: 'sara@example.com',
-    phone: '03111234567',
-    plant: 'Rose Plant',
-    consultations: 2
-  },
-  {
-    id: 3,
-    name: 'Ahmed Raza',
-    email: 'ahmed@example.com',
-    phone: '03221234567',
-    plant: 'Snake Plant',
-    consultations: 1
-  }
-]);
-const [doctorSettings, setDoctorSettings] = useState({
-  available: true,
-  emailNotifications: true,
-  appointmentAlerts: true,
-  consultationAlerts: true
-});
+    const [consultations, setConsultations] = useState([]);
+    const [appointments, setAppointments] = useState([]);
+    const [patients, setPatients] = useState([]);
+    const [doctorSettings, setDoctorSettings] = useState({
+        available: true,
+        emailNotifications: true,
+        appointmentAlerts: true,
+        consultationAlerts: true
+    });
+    const [doctorProfile, setDoctorProfile] = useState({
+        name: '',
+        email: '',
+        phone: '',
+        specialization: '',
+        experience: '',
+        qualification: ''
+    });
+    const [loading, setLoading] = useState(true);
+    const [requestError, setRequestError] = useState('');
 
-const [doctorProfile, setDoctorProfile] = useState({
-  name: 'Dr. Ayesha Khan',
-  email: 'doctor@example.com',
-  phone: '03001234567',
-  specialization: 'Plant Pathology',
-  experience: '5 Years',
-  qualification: 'MSc Agriculture'
-});
+    useEffect(() => {
+        let active = true;
+        async function loadDashboard() {
+            try {
+                const [accountResult, bookingResult] = await Promise.all([api('/auth/me'), api('/bookings')]);
+                if (!active) return;
+                const currentUser = accountResult.user;
+                setUser(currentUser);
+                setDoctorProfile({
+                    name: currentUser.fullName || '',
+                    email: currentUser.email || '',
+                    phone: currentUser.phone || '',
+                    specialization: currentUser.provider?.specialization || '',
+                    experience: currentUser.provider?.experience || '',
+                    qualification: currentUser.provider?.qualification || ''
+                });
+                setDoctorSettings({
+                    available: currentUser.provider?.available ?? true,
+                    emailNotifications: currentUser.settings?.emailNotifications ?? true,
+                    appointmentAlerts: currentUser.settings?.bookingUpdates ?? true,
+                    consultationAlerts: currentUser.settings?.consultationUpdates ?? true
+                });
+                const items = bookingResult.items.filter((item) => item.serviceType === 'consultation');
+                setAppointments(items);
+                setConsultations(items);
+                const patientMap = new Map();
+                for (const item of items) {
+                    if (!item.customer) continue;
+                    const patientId = item.customer._id;
+                    const current = patientMap.get(patientId) || {
+                        id: patientId,
+                        name: item.customer.fullName,
+                        email: item.customer.email,
+                        phone: item.customer.phone,
+                        plant: item.plant,
+                        consultations: 0
+                    };
+                    current.consultations += 1;
+                    if (!current.plant && item.plant) current.plant = item.plant;
+                    patientMap.set(patientId, current);
+                }
+                setPatients([...patientMap.values()]);
+            } catch (error) {
+                if (active) setRequestError(error.message);
+            } finally {
+                if (active) setLoading(false);
+            }
+        }
+        loadDashboard();
+        return () => { active = false; };
+    }, [setUser]);
+
+    const updateBooking = async (booking, status) => {
+        setRequestError('');
+        try {
+            await api(`/bookings/${booking._id}`, {
+                method: 'PATCH',
+                body: jsonBody({ status })
+            });
+            const result = await api('/bookings');
+            const items = result.items.filter((item) => item.serviceType === 'consultation');
+            setAppointments(items);
+            setConsultations(items);
+        } catch (error) {
+            setRequestError(error.message);
+        }
+    };
+
+    const saveProfile = async () => {
+        setRequestError('');
+        try {
+            const result = await api('/auth/me', {
+                method: 'PATCH',
+                body: jsonBody({
+                    fullName: doctorProfile.name,
+                    phone: doctorProfile.phone,
+                    provider: {
+                        specialization: doctorProfile.specialization,
+                        experience: doctorProfile.experience,
+                        qualification: doctorProfile.qualification
+                    }
+                })
+            });
+            setUser(result.user);
+        } catch (error) {
+            setRequestError(error.message);
+        }
+    };
+
+    const updateAvailability = async (available) => {
+        setRequestError('');
+        try {
+            await api('/auth/me', { method: 'PATCH', body: jsonBody({ provider: { available } }) });
+            setDoctorSettings((settings) => ({ ...settings, available }));
+        } catch (error) {
+            setRequestError(error.message);
+        }
+    };
+
+    const updateDoctorSetting = async (key, value) => {
+        const apiKey = {
+            emailNotifications: 'emailNotifications',
+            appointmentAlerts: 'bookingUpdates',
+            consultationAlerts: 'consultationUpdates'
+        }[key];
+        setRequestError('');
+        try {
+            await api('/auth/me', { method: 'PATCH', body: jsonBody({ settings: { [apiKey]: value } }) });
+            setDoctorSettings((settings) => ({ ...settings, [key]: value }));
+        } catch (error) {
+            setRequestError(error.message);
+        }
+    };
 
 
     const menuItems = [
@@ -123,10 +168,10 @@ const [doctorProfile, setDoctorProfile] = useState({
     ];
 
     const stats = [
-        { title: 'Total Consultations', value: '48', icon: <FiClipboard /> },
-        { title: 'Pending Requests', value: '08', icon: <FiClock /> },
-        { title: 'Completed Cases', value: '32', icon: <FiCheckCircle /> },
-        { title: 'Total Patients', value: '40', icon: <FiUsers /> }
+        { title: 'Total Consultations', value: consultations.length, icon: <FiClipboard /> },
+        { title: 'Pending Requests', value: consultations.filter((item) => item.status === 'pending').length, icon: <FiClock /> },
+        { title: 'Completed Cases', value: consultations.filter((item) => item.status === 'completed').length, icon: <FiCheckCircle /> },
+        { title: 'Total Patients', value: patients.length, icon: <FiUsers /> }
     ];
 
     return (
@@ -143,9 +188,9 @@ const [doctorProfile, setDoctorProfile] = useState({
                 </div>
 
                 <div className="doctor-profile">
-                    <div className="doctor-avatar">PD</div>
-                    <h3>Plant Doctor</h3>
-                    <span>Plant Specialist</span>
+                    <div className="doctor-avatar">{(user?.fullName || 'D').charAt(0).toUpperCase()}</div>
+                    <h3>{user?.fullName || 'Plant Doctor'}</h3>
+                    <span>{user?.provider?.specialization || 'Plant Specialist'}</span>
                 </div>
 
                 <nav className="doctor-nav">
@@ -164,7 +209,7 @@ const [doctorProfile, setDoctorProfile] = useState({
                     ))}
                 </nav>
 
-                <button className="doctor-logout">
+                <button className="doctor-logout" onClick={async () => { await signOut(); navigate('/login', { replace: true }); }}>
                     <FiLogOut />
                     <span>Logout</span>
                 </button>
@@ -188,14 +233,17 @@ const [doctorProfile, setDoctorProfile] = useState({
 
                     <div>
                         <h1>{activeMenu}</h1>
-                        <p>Welcome back to your Mali.pk dashboard.</p>
+                        <p>Welcome back, {user?.fullName || 'Doctor'}.</p>
                     </div>
 
                     <div className="doctor-topbar-user">
-                        <div className="doctor-avatar small">PD</div>
-                        <span>Plant Doctor</span>
+                        <div className="doctor-avatar small">{(user?.fullName || 'D').charAt(0).toUpperCase()}</div>
+                        <span>{user?.fullName || 'Plant Doctor'}</span>
                     </div>
                 </header>
+
+{loading && <p role="status">Loading your consultations…</p>}
+{requestError && <p role="alert" className="dashboard-error">{requestError}</p>}
 
 {activeMenu === 'Patients' && (
   <section className="doctor-content">
@@ -246,15 +294,15 @@ const [doctorProfile, setDoctorProfile] = useState({
 
       <div className="doctor-appointment-list">
         {appointments.map((item) => (
-          <div className="doctor-appointment-card" key={item.id}>
+          <div className="doctor-appointment-card" key={item._id}>
             <div className="doctor-appointment-date">
               <FiCalendar />
-              <strong>{item.date}</strong>
-              <span>{item.time}</span>
+              <strong>{new Date(item.scheduledAt).toLocaleDateString()}</strong>
+              <span>{new Date(item.scheduledAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
             </div>
 
             <div className="doctor-appointment-info">
-              <h3>{item.patient}</h3>
+              <h3>{item.customer?.fullName || 'Customer'}</h3>
               <p>{item.service}</p>
             </div>
 
@@ -265,20 +313,13 @@ const [doctorProfile, setDoctorProfile] = useState({
 
               <select
                 value={item.status}
-                onChange={(e) =>
-                  setAppointments((prev) =>
-                    prev.map((appointment) =>
-                      appointment.id === item.id
-                        ? { ...appointment, status: e.target.value }
-                        : appointment
-                    )
-                  )
-                }
+                onChange={(e) => updateBooking(item, e.target.value)}
               >
-                <option>Pending</option>
-                <option>Confirmed</option>
-                <option>Completed</option>
-                <option>Cancelled</option>
+                <option value="pending">Pending</option>
+                <option value="confirmed">Confirmed</option>
+                <option value="in-progress">In Progress</option>
+                <option value="completed">Completed</option>
+                <option value="cancelled">Cancelled</option>
               </select>
             </div>
           </div>
@@ -301,16 +342,16 @@ const [doctorProfile, setDoctorProfile] = useState({
 
                             <div className="doctor-consultation-list">
                                 {consultations.map((item) => (
-                                    <div className="doctor-consultation-card" key={item.id}>
+                                    <div className="doctor-consultation-card" key={item._id}>
                                         <div className="doctor-patient-avatar">
-                                            {item.patient.charAt(0)}
+                                            {(item.customer?.fullName || 'C').charAt(0)}
                                         </div>
 
                                         <div className="doctor-consultation-info">
-                                            <h3>{item.patient}</h3>
+                                            <h3>{item.customer?.fullName || 'Customer'}</h3>
                                             <span>{item.plant}</span>
-                                            <p>{item.issue}</p>
-                                            <small>Submitted: {item.date}</small>
+                                            <p>{item.issue || item.details}</p>
+                                            <small>Submitted: {new Date(item.createdAt).toLocaleDateString()}</small>
                                         </div>
 
                                         <div className="doctor-consultation-actions">
@@ -320,19 +361,11 @@ const [doctorProfile, setDoctorProfile] = useState({
 
                                             <select
                                                 value={item.status}
-                                                onChange={(e) =>
-                                                    setConsultations((prev) =>
-                                                        prev.map((consultation) =>
-                                                            consultation.id === item.id
-                                                                ? { ...consultation, status: e.target.value }
-                                                                : consultation
-                                                        )
-                                                    )
-                                                }
+                                                onChange={(e) => updateBooking(item, e.target.value)}
                                             >
-                                                <option>Pending</option>
-                                                <option>In Progress</option>
-                                                <option>Completed</option>
+                                                <option value="pending">Pending</option>
+                                                <option value="in-progress">In Progress</option>
+                                                <option value="completed">Completed</option>
                                             </select>
                                         </div>
                                     </div>
@@ -347,7 +380,7 @@ const [doctorProfile, setDoctorProfile] = useState({
                         <div className="doctor-welcome">
                             <div>
                                 <span>PLANT DOCTOR PANEL</span>
-                                <h2>Good to see you, Doctor!</h2>
+                                <h2>Good to see you, {user?.fullName || 'Doctor'}!</h2>
                                 <p>Manage your plant consultations and help your patients.</p>
                             </div>
                             <div className="doctor-welcome-icon">🌿</div>
@@ -394,12 +427,7 @@ const [doctorProfile, setDoctorProfile] = useState({
           <input
             type="checkbox"
             checked={doctorSettings.available}
-            onChange={(e) =>
-              setDoctorSettings({
-                ...doctorSettings,
-                available: e.target.checked
-              })
-            }
+            onChange={(e) => updateAvailability(e.target.checked)}
           />
         </label>
 
@@ -411,12 +439,7 @@ const [doctorProfile, setDoctorProfile] = useState({
           <input
             type="checkbox"
             checked={doctorSettings.emailNotifications}
-            onChange={(e) =>
-              setDoctorSettings({
-                ...doctorSettings,
-                emailNotifications: e.target.checked
-              })
-            }
+            onChange={(e) => updateDoctorSetting('emailNotifications', e.target.checked)}
           />
         </label>
 
@@ -428,12 +451,7 @@ const [doctorProfile, setDoctorProfile] = useState({
           <input
             type="checkbox"
             checked={doctorSettings.appointmentAlerts}
-            onChange={(e) =>
-              setDoctorSettings({
-                ...doctorSettings,
-                appointmentAlerts: e.target.checked
-              })
-            }
+            onChange={(e) => updateDoctorSetting('appointmentAlerts', e.target.checked)}
           />
         </label>
 
@@ -445,12 +463,7 @@ const [doctorProfile, setDoctorProfile] = useState({
           <input
             type="checkbox"
             checked={doctorSettings.consultationAlerts}
-            onChange={(e) =>
-              setDoctorSettings({
-                ...doctorSettings,
-                consultationAlerts: e.target.checked
-              })
-            }
+            onChange={(e) => updateDoctorSetting('consultationAlerts', e.target.checked)}
           />
         </label>
       </div>
@@ -485,9 +498,7 @@ const [doctorProfile, setDoctorProfile] = useState({
           <input
             type="email"
             value={doctorProfile.email}
-            onChange={(e) =>
-              setDoctorProfile({ ...doctorProfile, email: e.target.value })
-            }
+            disabled
           />
         </div>
 
@@ -535,18 +546,11 @@ const [doctorProfile, setDoctorProfile] = useState({
           />
         </div>
       </div>
+      <button type="button" onClick={saveProfile}>Save Profile</button>
     </div>
   </section>
 )}
 
-                {activeMenu !== 'Overview' && (
-                    <section className="doctor-content">
-                        <div className="doctor-overview-panel">
-                            <h2>{activeMenu}</h2>
-                            <p>This section will be developed next.</p>
-                        </div>
-                    </section>
-                )}
             </main>
         </div>
     );

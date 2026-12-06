@@ -1,16 +1,24 @@
-# React + Vite
+# Mali.pk Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+React 19 and Vite frontend for the Mali.pk gardening marketplace and community portal.
 
-Currently, two official plugins are available:
+## Run locally
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+From the repository root:
 
-## React Compiler
+```powershell
+npm --prefix frontend install
+Copy-Item frontend\.env.example frontend\.env
+npm --prefix frontend run dev
+```
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+By default, Vite proxies `/api` and `/socket.io` to `http://localhost:5000`. Set `VITE_API_URL` in `frontend\.env` when using a separately hosted API.
 
-## Expanding the Oxlint configuration
+The backend setup, MongoDB Atlas configuration, optional Cloudinary/SMTP settings, and API route groups are documented in the root README.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+## Checks
+
+```powershell
+npm --prefix frontend run build
+npm --prefix frontend run lint
+```

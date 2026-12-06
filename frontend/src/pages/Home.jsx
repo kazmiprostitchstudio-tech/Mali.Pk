@@ -18,8 +18,10 @@ import {
   FiMapPin,
 } from 'react-icons/fi'
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import '../App.css'
+
+const CURRENT_YEAR = new Date().getFullYear()
 
 const services = [
   {
@@ -85,6 +87,8 @@ function App() {
         <Link to="/" onClick={closeMenu}>Home</Link>
         <Link to="/about" onClick={closeMenu}>About</Link>
         <Link to="/services" onClick={closeMenu}>Services</Link>
+        <Link to="/marketplace" onClick={closeMenu}>Marketplace</Link>
+        <Link to="/community" onClick={closeMenu}>Community</Link>
         <Link to="/plant-doctors" onClick={closeMenu}>Plant Doctors</Link>
         <Link to="/find-a-gardener" onClick={closeMenu}>Find a Gardener</Link>
         <Link to="/contact" onClick={closeMenu}>Contact</Link>
@@ -242,7 +246,7 @@ function App() {
               <h2>Let's grow a greener Pakistan, together.</h2>
               <p>Join the Mali.pk community and let your gardening journey bloom.</p>
             </div>
-            <a className="btn btn-cream" href="#signup">Join Mali.pk <FiArrowRight /></a>
+            <Link className="btn btn-cream" to="/signup">Join Mali.pk <FiArrowRight /></Link>
           </div>
         </section>
       </main>
@@ -272,8 +276,8 @@ function App() {
 
           <div className="footer-column">
             <h4>Get Involved</h4>
-            <a href="#signup">Create an Account</a>
-            <a href="#contact">Become a Provider</a>
+            <Link to="/signup">Create an Account</Link>
+            <Link to="/provider-application">Become a Provider</Link>
             <a href="#contact">Contact Us</a>
           </div>
 
@@ -285,7 +289,7 @@ function App() {
           </div>
         </div>
         <div className="container footer-bottom">
-          <span>© {new Date().getFullYear()} Mali.pk. All rights reserved.</span>
+          <span>© {CURRENT_YEAR} Mali.pk. All rights reserved.</span>
           <span>Made with care for a greener tomorrow <FiFeather /></span>
         </div>
       </footer>
