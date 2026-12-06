@@ -43,8 +43,10 @@ export async function reviewApplication(req, res) {
       if (!isEmailConfigured()) {
         throw new ApiError(503, 'Configure SMTP before approving an application that needs a new provider account.');
       }
-      const clientUrl = process.env.CLIENT_URL?.split(',')[0].trim() || process.env.RENDER_EXTERNAL_URL;
-      if (!clientUrl) throw new ApiError(503, 'CLIENT_URL or RENDER_EXTERNAL_URL is required to send the provider account setup link.');
+      const clientUrl = process.env.CLIENT_URL?.split(',')[0].trim()
+        || process.env.RENDER_EXTERNAL_URL
+        || (process.env.VERCEL_URL && `https://${process.env.VERCEL_URL}`);
+      if (!clientUrl) throw new ApiError(503, 'CLIENT_URL or a deployment URL is required to send the provider account setup link.');
       user = await User.create({
         fullName: application.fullName,
         email: application.email,

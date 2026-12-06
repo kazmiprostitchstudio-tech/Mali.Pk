@@ -14,37 +14,66 @@ function Chat() {
   const [loading, setLoading] = useState(true)
   const [sending, setSending] = useState(false)
   const [error, setError] = useState('')
+  const [connectionMode, setConnectionMode] = useState('connecting')
 
   useEffect(() => {
     let active = true
+    let pollingInterval = null
+    let requestPending = false
     async function loadMessages() {
+      if (!active || requestPending) return
+      requestPending = true
       try {
         const result = await api(`/messages/${peerId}`)
-        if (active) setMessages(result.items)
+        if (active) {
+          setMessages(result.items)
+          setError('')
+        }
       } catch (requestError) {
         if (active) setError(requestError.message)
       } finally {
+        requestPending = false
         if (active) setLoading(false)
+      }
+    }
+
+    function enablePolling() {
+      if (!active) return
+      setConnectionMode('polling')
+      if (pollingInterval === null) {
+        pollingInterval = window.setInterval(loadMessages, 5000)
       }
     }
 
     const socketOrigin = new URL(apiUrl('/messages'), window.location.origin).origin
     const socket = io(socketOrigin, {
       auth: { token: getAccessToken() },
-      withCredentials: true
+      withCredentials: true,
+      reconnection: false,
+      timeout: 3000,
+      transports: ['websocket']
     })
     socketRef.current = socket
-    socket.on('connect', () => socket.emit('conversation:join', { peerId }))
+    socket.on('connect', () => {
+      setConnectionMode('live')
+      socket.emit('conversation:join', { peerId })
+      if (pollingInterval !== null) {
+        window.clearInterval(pollingInterval)
+        pollingInterval = null
+      }
+    })
     socket.on('message:new', (message) => {
       if (message.conversationId !== [user.id, peerId].sort().join(':')) return
       setMessages((items) => items.some((item) => item._id === message._id) ? items : [...items, message])
     })
     socket.on('socket:error', (event) => setError(event.message))
-    socket.on('connect_error', (event) => setError(event.message))
+    socket.on('disconnect', enablePolling)
+    socket.on('connect_error', enablePolling)
     loadMessages()
 
     return () => {
       active = false
+      if (pollingInterval !== null) window.clearInterval(pollingInterval)
       socket.disconnect()
       socketRef.current = null
     }
@@ -80,6 +109,7 @@ function Chat() {
         <h1>{peerName || 'Conversation'}</h1>
       </header>
       {error && <p role="alert" className="marketplace-message error">{error}</p>}
+      {connectionMode === 'polling' && <p role="status">Live chat is unavailable; checking for new messages periodically.</p>}
       <section className="chat-messages" aria-live="polite">
         {loading && <p role="status">Loading messages…</p>}
         {!loading && messages.length === 0 && <p>This conversation has no messages yet.</p>}

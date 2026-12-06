@@ -28,10 +28,12 @@ for (const name of requiredSecrets) {
 const configuredOrigins = process.env.CLIENT_URL
   ? process.env.CLIENT_URL.split(',').map((origin) => origin.trim()).filter(Boolean)
   : (process.env.NODE_ENV === 'production' ? [] : ['http://localhost:5173']);
-const allowedOrigins = [...configuredOrigins, process.env.RENDER_EXTERNAL_URL].filter(Boolean);
+const vercelOrigin = process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : undefined;
+const allowedOrigins = [...configuredOrigins, process.env.RENDER_EXTERNAL_URL, vercelOrigin].filter(Boolean);
 
 const app = express();
 const server = http.createServer(app);
+const isVercel = Boolean(process.env.VERCEL);
 const backendDirectory = path.dirname(fileURLToPath(import.meta.url));
 const frontendDist = path.resolve(backendDirectory, '../frontend/dist');
 const frontendIndex = path.join(frontendDist, 'index.html');
@@ -59,7 +61,7 @@ app.get('/health', (_req, res) => {
   res.json({ success: true, status: 'ok' });
 });
 app.use('/api/v1', apiRoutes);
-if (process.env.NODE_ENV === 'production') {
+if (process.env.NODE_ENV === 'production' && !isVercel) {
   app.use(express.static(frontendDist));
   app.get('/{*path}', (req, res, next) => {
     if (req.path === '/api' || req.path.startsWith('/api/')) return next();
@@ -71,20 +73,26 @@ if (process.env.NODE_ENV === 'production') {
 app.use(notFound);
 app.use(errorHandler);
 
-const io = initializeSocket(server, allowedOrigins);
+const io = isVercel ? null : initializeSocket(server, allowedOrigins);
 app.set('io', io);
 
 const port = Number(process.env.PORT || 5000);
 await connectDatabase();
-server.listen(port, () => {
-  console.log(`Malli.pk API listening on port ${port}`);
-});
-
-for (const signal of ['SIGINT', 'SIGTERM']) {
-  process.on(signal, () => {
-    server.close(() => {
-      io.close();
-      process.exit(0);
-    });
+if (process.env.NODE_ENV !== 'production' || !process.env.VERCEL) {
+  server.listen(port, () => {
+    console.log(`Malli.pk API listening on port ${port}`);
   });
 }
+
+if (!isVercel) {
+  for (const signal of ['SIGINT', 'SIGTERM']) {
+    process.on(signal, () => {
+      server.close(() => {
+        io.close();
+        process.exit(0);
+      });
+    });
+  }
+}
+
+export default app;
