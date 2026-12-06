@@ -134,8 +134,8 @@ export async function requestPasswordReset(req, res) {
   if (!isEmailConfigured()) {
     throw new ApiError(503, 'Password reset is unavailable until SMTP email settings are configured.');
   }
-  const clientUrl = process.env.CLIENT_URL?.split(',')[0].trim();
-  if (!clientUrl) throw new ApiError(503, 'CLIENT_URL must be configured to send password reset links.');
+  const clientUrl = process.env.CLIENT_URL?.split(',')[0].trim() || process.env.RENDER_EXTERNAL_URL;
+  if (!clientUrl) throw new ApiError(503, 'CLIENT_URL or RENDER_EXTERNAL_URL must be configured to send password reset links.');
 
   const user = await User.findOne({ email }).select('+passwordResetTokenHash +passwordResetExpires');
   if (user) {

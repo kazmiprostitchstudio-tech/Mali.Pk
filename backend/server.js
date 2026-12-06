@@ -1,5 +1,7 @@
 import 'dotenv/config';
 import http from 'node:http';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import cookieParser from 'cookie-parser';
 import cors from 'cors';
 import express from 'express';
@@ -23,13 +25,16 @@ for (const name of requiredSecrets) {
   }
 }
 
-const allowedOrigins = (process.env.CLIENT_URL || 'http://localhost:5173')
-  .split(',')
-  .map((origin) => origin.trim())
-  .filter(Boolean);
+const configuredOrigins = process.env.CLIENT_URL
+  ? process.env.CLIENT_URL.split(',').map((origin) => origin.trim()).filter(Boolean)
+  : (process.env.NODE_ENV === 'production' ? [] : ['http://localhost:5173']);
+const allowedOrigins = [...configuredOrigins, process.env.RENDER_EXTERNAL_URL].filter(Boolean);
 
 const app = express();
 const server = http.createServer(app);
+const backendDirectory = path.dirname(fileURLToPath(import.meta.url));
+const frontendDist = path.resolve(backendDirectory, '../frontend/dist');
+const frontendIndex = path.join(frontendDist, 'index.html');
 
 app.disable('x-powered-by');
 app.use(helmet());
@@ -54,6 +59,15 @@ app.get('/health', (_req, res) => {
   res.json({ success: true, status: 'ok' });
 });
 app.use('/api/v1', apiRoutes);
+if (process.env.NODE_ENV === 'production') {
+  app.use(express.static(frontendDist));
+  app.get('/{*path}', (req, res, next) => {
+    if (req.path === '/api' || req.path.startsWith('/api/')) return next();
+    res.sendFile(frontendIndex, (error) => {
+      if (error) next(error);
+    });
+  });
+}
 app.use(notFound);
 app.use(errorHandler);
 

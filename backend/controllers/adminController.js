@@ -43,7 +43,8 @@ export async function reviewApplication(req, res) {
       if (!isEmailConfigured()) {
         throw new ApiError(503, 'Configure SMTP before approving an application that needs a new provider account.');
       }
-      if (!process.env.CLIENT_URL) throw new ApiError(503, 'CLIENT_URL is required to send the provider account setup link.');
+      const clientUrl = process.env.CLIENT_URL?.split(',')[0].trim() || process.env.RENDER_EXTERNAL_URL;
+      if (!clientUrl) throw new ApiError(503, 'CLIENT_URL or RENDER_EXTERNAL_URL is required to send the provider account setup link.');
       user = await User.create({
         fullName: application.fullName,
         email: application.email,
@@ -64,7 +65,6 @@ export async function reviewApplication(req, res) {
       user.passwordResetTokenHash = hashToken(resetToken);
       user.passwordResetExpires = new Date(Date.now() + 24 * 60 * 60 * 1000);
       await user.save();
-      const clientUrl = process.env.CLIENT_URL.split(',')[0].trim();
       try {
         await sendEmail({
           to: user.email,

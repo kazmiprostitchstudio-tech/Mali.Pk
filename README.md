@@ -60,9 +60,17 @@ The seed command creates an administrator only when one does not already exist. 
 
 Socket.IO authenticates with short-lived access tokens and emits messages and notifications to user rooms. For a cross-site production frontend/API, use HTTPS and configure `COOKIE_SAME_SITE=none`; keep the CORS `CLIENT_URL` allowlist restricted to trusted frontend origins.
 
+## Deploy as one Render Web Service
+
+The root [render.yaml](./render.yaml) defines one Render web service. Create a Render Blueprint from this repository; it builds `frontend/` into `frontend/dist`, then starts `backend/server.js`. Express serves the built app and API, while Socket.IO shares the same host. The frontend uses native `fetch` (not Axios) with a relative `/api/v1` URL by default; leave `VITE_API_URL` unset for this deployment.
+
+Provide the MongoDB Atlas `MONGO_URI` when Render prompts for it. Render generates separate JWT secrets and automatically allows its public `RENDER_EXTERNAL_URL` for same-origin API and Socket.IO connections and email links. Set `CLIENT_URL` only when overriding the site URL or allowing additional trusted frontend origins. Configure Cloudinary and SMTP variables if uploads and email features are needed. Render uses `/health` for the service health check.
+
 ## Validation
 
 ```powershell
+npm run build
+npm start
 npm --prefix frontend run build
 npm --prefix frontend run lint
 npm --prefix backend test
