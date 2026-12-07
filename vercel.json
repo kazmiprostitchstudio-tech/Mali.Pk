@@ -1,36 +1,15 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "services": {
-    "mali-pk": {
-      "root": "./",
-      "framework": "vite",
-      "buildCommand": "npm run build",
-      "outputDirectory": "frontend/dist",
-      "rewrites": [
-        {
-          "source": "/(.*)",
-          "destination": "/index.html"
-        }
-      ]
-    },
-    "mali-pk-backend": {
-      "root": "backend/",
-      "framework": "express",
-      "entrypoint": "server.js"
-    }
-  },
+  "buildCommand": "npm run build",
+  "outputDirectory": "frontend/dist",
   "rewrites": [
     {
-      "source": "/api/(.*)",
-      "destination": {
-        "service": "mali-pk-backend"
-      }
+      "source": "/api/:path*",
+      "destination": "/api/index"
     },
     {
-      "source": "/(.*)",
-      "destination": {
-        "service": "mali-pk"
-      }
+      "source": "/:path*",
+      "destination": "/index.html"
     }
   ]
 }

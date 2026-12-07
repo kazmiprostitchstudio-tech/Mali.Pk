@@ -60,15 +60,11 @@ The seed command creates an administrator only when one does not already exist. 
 
 Socket.IO authenticates with short-lived access tokens and emits messages and notifications to user rooms. For a cross-site production frontend/API, use HTTPS and configure `COOKIE_SAME_SITE=none`; keep the CORS `CLIENT_URL` allowlist restricted to trusted frontend origins.
 
-## Deploy as one Render Web Service
-
-The root [render.yaml](./render.yaml) defines one Render web service. Create a Render Blueprint from this repository; it builds `frontend/` into `frontend/dist`, then starts `backend/server.js`. Express serves the built app and API, while Socket.IO shares the same host. The frontend uses native `fetch` (not Axios) with a relative `/api/v1` URL by default; leave `VITE_API_URL` unset for this deployment.
-
-Provide the MongoDB Atlas `MONGO_URI` when Render prompts for it. Render generates separate JWT secrets and automatically allows its public `RENDER_EXTERNAL_URL` for same-origin API and Socket.IO connections and email links. Set `CLIENT_URL` only when overriding the site URL or allowing additional trusted frontend origins. Configure Cloudinary and SMTP variables if uploads and email features are needed. Render uses `/health` for the service health check.
-
 ## Deploy to Vercel
 
-Import the repository with its root as the project root. [vercel.json](./vercel.json) defines the `mali-pk` Vite service at `./` and the `mali-pk-backend` Express service at `backend/`; `/api/*` routes to Express and other paths route to the frontend's SPA fallback. Both services share one Vercel project and domain. Leave `VITE_API_URL` unset so the frontend uses its same-origin `/api/v1` URL. Add `MONGO_URI`, `JWT_SECRET`, and `JWT_REFRESH_SECRET` in Vercel project environment variables; use distinct secrets of at least 32 characters. Set `CLIENT_URL` to the canonical production URL for password-reset and provider setup emails. Vercel's `VERCEL_URL` is used as a fallback origin.
+Import the repository with its root as the Vercel project root. [vercel.json](./vercel.json) builds `frontend/dist`, routes `/api/*` through [api/index.js](./api/index.js) to the Express app, and serves the React SPA for other paths. The root build script installs backend and frontend dependencies with dev dependencies included to avoid pruning files required by Vercel's output tracer. Leave `VITE_API_URL` unset so the frontend uses its same-origin `/api/v1` URL.
+
+Add `MONGO_URI`, `JWT_SECRET`, and `JWT_REFRESH_SECRET` in Vercel project environment variables; use distinct secrets of at least 32 characters. Set `CLIENT_URL` to the canonical production URL for password-reset and provider setup emails. Vercel's `VERCEL_URL` is used as a fallback origin. Configure Cloudinary and SMTP variables if uploads and email features are needed. The Render-specific deployment manifest was removed; Vercel uses `vercel.json`.
 
 Vercel's serverless runtime does not provide persistent Socket.IO connections. The backend disables its socket server on Vercel, and chat falls back to REST message sends plus periodic message refresh when a WebSocket connection is unavailable. Cloudinary and SMTP remain optional external services for uploads and email. The Render-specific [render.yaml](./render.yaml) is separate; Vercel uses `vercel.json`.
 
