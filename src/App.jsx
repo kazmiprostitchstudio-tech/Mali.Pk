@@ -1,185 +1,110 @@
 
-import './App.css';
+import { Routes, Route, Navigate, Outlet } from 'react-router-dom';
 
-import { Routes, Route } from 'react-router-dom';
+import { useAuth } from './context/AuthContext';
 
-// Gardener Components
-import Navbar from './components/gardener/Navbar';
-import Hero from './components/gardener/Hero';
-import SearchFilters from './components/gardener/SearchFilters';
-import GardenerCard from './components/gardener/GardenerCard';
-import HowItWorks from './components/gardener/HowItWorks';
-import Footer from './components/gardener/Footer';
-import Register from './components/gardener/Register';
+import Login from './pages/Login';
+import Dashboard from './pages/Dashboard';
+import Customers from './pages/Customers';
+import Gardeners from './pages/Gardeners';
+import Vendors from './pages/Vendors';
+import Doctors from './pages/Doctors';
+import Orders from './pages/Orders';
+import Bookings from './pages/Bookings';
+import Payments from './pages/Payments';
+import Settings from './pages/Settings';
+import ActivityLogs from './pages/ActivityLogs';
 
-// Existing Pages
-import GardenerProfile from './components/pages/GardenerProfile';
-import GardenerBooking from './components/pages/GardenerBooking';
-import GardenerDashboard from './components/pages/GardenerDashboard';
-import AdminDashboard from './components/pages/AdminDashboard';
-import FindGardeners from './components/pages/FindGardeners';
-import Login from './components/pages/Login';
+import Sidebar from './components/layout/Sidebar';
+import Topbar from './components/layout/Topbar';
 
-// Vendor Pages
-import VendorDashboard from './components/pages/vendor/VendorDashboard';
-import VendorProducts from './components/pages/vendor/VendorProducts';
-import VendorOrders from './components/pages/vendor/VendorOrders';
-import VendorInventory from './components/pages/vendor/VendorInventory';
-import VendorSales from './components/pages/vendor/VendorSales';
-import VendorProfile from './components/pages/vendor/VendorProfile';
+function ProtectedRoute({ children }) {
+  const { admin } = useAuth();
 
-// Marketplace Pages
-import PlaceHome from './components/pages/marketplace/placehome';
-import ProductDetails from './components/pages/marketplace/ProductDetails';
-import Cart from './components/pages/marketplace/Cart';
+  if (!admin || admin.role !== 'superadmin') {
+    return <Navigate to="/login" replace />;
+  }
 
-// Authentication
-import ProtectedRoute from './components/auth/ProtectedRoute';
-
-// HOME PAGE
-function HomePage() {
-  return (
-    <>
-      <Navbar />
-      <Hero />
-      <SearchFilters />
-      <GardenerCard />
-      <HowItWorks />
-      <Footer />
-    </>
-  );
+  return children;
 }
 
-// FIND GARDENERS PAGE
-function FindGardenersPage() {
+function AdminLayout() {
   return (
-    <>
-      <Navbar />
-      <FindGardeners />
-      <Footer />
-    </>
-  );
-}
+    <div className="admin-layout">
+      <Sidebar />
 
-// GARDENER PROFILE PAGE
-function GardenerProfilePage() {
-  return (
-    <>
-      <Navbar />
-      <GardenerProfile />
-      <Footer />
-    </>
-  );
-}
+      <main className="admin-main">
+        <Topbar />
 
-// GARDENER BOOKING PAGE
-function GardenerBookingPage() {
-  return (
-    <>
-      <Navbar />
-      <GardenerBooking />
-      <Footer />
-    </>
-  );
-}
-
-// MAIN APP
-function App() {
-  return (
-    <div className="app">
-      <Routes>
-
-        {/* Public Pages */}
-        <Route path="/" element={<HomePage />} />
-        <Route path="/find-gardeners" element={<FindGardenersPage />} />
-        <Route path="/gardeners/:id" element={<GardenerProfilePage />} />
-        <Route path="/gardeners/:id/book" element={<GardenerBookingPage />} />
-        <Route path="/login" element={<Login />} />
-        <Route path="/register" element={<Register />} />
-
-        {/* Marketplace Pages */}
-        <Route path="/marketplace" element={<PlaceHome />} />
-        <Route path="/marketplace/product/:id" element={<ProductDetails />} />
-        <Route path="/cart" element={<Cart />} />
-
-        {/* Gardener Dashboard */}
-        <Route element={<ProtectedRoute allowedRoles={['gardener']} />}>
-          <Route
-            path="/gardener-dashboard"
-            element={<GardenerDashboard />}
-          />
-        </Route>
-
-        {/* Customer Dashboard */}
-        <Route element={<ProtectedRoute allowedRoles={['customer']} />}>
-          <Route
-            path="/customer-dashboard"
-            element={<h1>Customer Dashboard</h1>}
-          />
-        </Route>
-
-        {/* Super Admin Dashboard */}
-        <Route element={<ProtectedRoute allowedRoles={['superadmin']} />}>
-          <Route
-            path="/admin-dashboard"
-            element={<AdminDashboard />}
-          />
-        </Route>
-
-        {/* Nursery Vendor Pages */}
-        <Route element={<ProtectedRoute allowedRoles={['nurseryvendor']} />}>
-          <Route
-            path="/vendor-dashboard"
-            element={<VendorDashboard />}
-          />
-
-          <Route
-            path="/vendor/dashboard"
-            element={<VendorDashboard />}
-          />
-
-          <Route
-            path="/vendor/products"
-            element={<VendorProducts />}
-          />
-
-          <Route
-            path="/vendor/orders"
-            element={<VendorOrders />}
-          />
-
-          <Route
-            path="/vendor/inventory"
-            element={<VendorInventory />}
-          />
-
-          <Route
-            path="/vendor/sales"
-            element={<VendorSales />}
-          />
-
-          <Route
-            path="/vendor/profile"
-            element={<VendorProfile />}
-          />
-        </Route>
-
-        {/* Plant Doctor Dashboard */}
-        <Route element={<ProtectedRoute allowedRoles={['plantdoctor']} />}>
-          <Route
-            path="/doctor-dashboard"
-            element={<h1>Doctor Dashboard</h1>}
-          />
-        </Route>
-
-        {/* Page Not Found */}
-        <Route
-          path="*"
-          element={<h1>404 - Page Not Found</h1>}
-        />
-
-      </Routes>
+        <Outlet />
+      </main>
     </div>
+  );
+}
+
+function App() {
+  const { admin } = useAuth();
+
+  return (
+    <Routes>
+
+      {/* Home Redirect */}
+      <Route
+        path="/"
+        element={
+          <Navigate
+            to={admin ? '/dashboard' : '/login'}
+            replace
+          />
+        }
+      />
+
+      {/* Login */}
+      <Route
+        path="/login"
+        element={
+          admin
+            ? <Navigate to="/dashboard" replace />
+            : <Login />
+        }
+      />
+
+      {/* Protected Admin Routes */}
+      <Route
+        element={
+          <ProtectedRoute>
+            <AdminLayout />
+          </ProtectedRoute>
+        }
+      >
+        <Route path="/dashboard" element={<Dashboard />} />
+
+        <Route path="/customers" element={<Customers />} />
+
+        <Route path="/gardeners" element={<Gardeners />} />
+
+        <Route path="/vendors" element={<Vendors />} />
+
+        <Route path="/doctors" element={<Doctors />} />
+
+        <Route path="/orders" element={<Orders />} />
+
+        <Route path="/bookings" element={<Bookings />} />
+
+        <Route path="/payments" element={<Payments />} />
+
+        <Route path="/settings" element={<Settings />} />
+
+        <Route path="/activity-logs" element={<ActivityLogs />} />
+      </Route>
+
+      {/* Invalid Routes */}
+      <Route
+        path="*"
+        element={<Navigate to="/" replace />}
+      />
+
+    </Routes>
   );
 }
 

@@ -1,0 +1,134 @@
+
+.admin-sidebar {
+  width: 260px;
+  min-height: 100vh;
+  background: #0b1421;
+  border-right: 1px solid #263344;
+  display: flex;
+  flex-direction: column;
+  padding: 25px 16px;
+  color: #fff;
+  flex-shrink: 0;
+}
+
+.sidebar-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 5px 8px 30px;
+  border-bottom: 1px solid #263344;
+}
+
+.sidebar-logo {
+  width: 42px;
+  height: 42px;
+  background: #0ef;
+  color: #080d16;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+}
+
+.sidebar-brand h2 {
+  font-size: 16px;
+  margin-bottom: 5px;
+}
+
+.sidebar-brand span {
+  color: #8b9bad;
+  font-size: 11px;
+}
+
+.sidebar-menu {
+  margin-top: 30px;
+  flex: 1;
+}
+
+.sidebar-label {
+  color: #718096;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 1.2px;
+  margin: 0 0 15px 10px;
+}
+
+.sidebar-link {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 13px 12px;
+  margin-bottom: 6px;
+  border-radius: 9px;
+  text-decoration: none;
+  color: #a8b4c4;
+  font-size: 14px;
+  transition: 0.3s;
+}
+
+.sidebar-link:hover {
+  background: #172538;
+  color: #fff;
+}
+
+.sidebar-link.active {
+  background: rgba(0, 238, 255, 0.12);
+  color: #0ef;
+  border-left: 3px solid #0ef;
+}
+
+.sidebar-icon {
+  font-size: 18px;
+  display: flex;
+}
+
+.sidebar-bottom {
+  border-top: 1px solid #263344;
+  padding-top: 20px;
+}
+
+.sidebar-security {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  background: #142235;
+  border-radius: 10px;
+  color: #0ef;
+  margin-bottom: 15px;
+}
+
+.sidebar-security div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.sidebar-security strong {
+  color: #fff;
+  font-size: 12px;
+}
+
+.sidebar-security span {
+  color: #8b9bad;
+  font-size: 11px;
+}
+
+.sidebar-logout {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px;
+  background: transparent;
+  color: #ff7777;
+  border: none;
+  border-radius: 9px;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.sidebar-logout:hover {
+  background: rgba(255, 80, 80, 0.1);
+}

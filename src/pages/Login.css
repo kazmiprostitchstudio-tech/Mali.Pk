@@ -1,0 +1,164 @@
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+.login-main {
+  background: #000;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  padding-top: 7%;
+}
+
+.login-container {
+  position: relative;
+  width: 400px;
+  height: 400px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border-radius: 50%;
+  overflow: hidden;
+}
+
+.login-container span {
+  position: absolute;
+  left: 0;
+  width: 32px;
+  height: 6px;
+  background: #2c4766;
+  border-radius: 80px;
+  transform-origin: 200px;
+  transform: rotate(calc(var(--i) * (360deg / 50)));
+  animation: blink 3s linear infinite;
+  animation-delay: calc(var(--i) * (3s / 50));
+}
+
+@keyframes blink {
+  0% {
+    background: #0ef;
+  }
+
+  25% {
+    background: #2c4766;
+  }
+}
+
+.login-box {
+  position: absolute;
+  width: 80%;
+  max-width: 300px;
+  z-index: 1;
+  padding: 20px;
+  border-radius: 20px;
+}
+
+.login-box form {
+  width: 100%;
+  padding: 0 10px;
+}
+
+.login-box h2 {
+  font-size: 1.8em;
+  color: #0ef;
+  text-align: center;
+  margin-bottom: 10px;
+}
+
+.login-input-box {
+  position: relative;
+  margin: 15px 0;
+}
+
+.login-input-box input {
+  width: 80%;
+  height: 45px;
+  background: transparent;
+  border: 2px solid #2c4766;
+  outline: none;
+  border-radius: 40px;
+  font-size: 1em;
+  color: #fff;
+  padding: 0 15px;
+  transition: 0.5s ease;
+}
+
+.login-input-box input:focus {
+  border-color: #0ef;
+}
+
+.login-input-box label {
+  position: absolute;
+  top: 50%;
+  left: 15px;
+  transform: translateY(-50%);
+  font-size: 1em;
+  pointer-events: none;
+  transition: 0.5s ease;
+  color: #fff;
+}
+
+.login-input-box input:focus ~ label,
+.login-input-box input:valid ~ label {
+  top: -10px;
+  font-size: 0.8em;
+  background: #000;
+  padding: 0 6px;
+  color: #0ef;
+}
+
+.login-forgot-pass {
+  margin: -10px 0 10px;
+  text-align: center;
+}
+
+.login-forgot-pass a {
+  font-size: 0.85em;
+  color: #fff;
+  text-decoration: none;
+}
+
+.login-btn {
+  width: 85%;
+  height: 45px;
+  background: #0ef;
+  border: none;
+  outline: none;
+  border-radius: 40px;
+  cursor: pointer;
+  font-size: 1em;
+  color: #1f293a;
+  font-weight: 600;
+  margin-left: 14px;
+}
+
+.login-signup-link {
+  margin: 10px 0;
+  text-align: center;
+  color: #fff;
+}
+
+.login-signup-link a {
+  font-size: 1em;
+  color: #0ef;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+@media (max-width: 450px) {
+  .login-container {
+    width: 350px;
+    height: 350px;
+  }
+
+  .login-container span {
+    transform-origin: 175px;
+  }
+
+  .login-main {
+    padding-top: 15%;
+  }
+}
