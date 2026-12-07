@@ -25,13 +25,16 @@ for (const name of requiredSecrets) {
   }
 }
 
-const configuredOrigins = process.env.CLIENT_URL
-  ? process.env.CLIENT_URL.split(',').map((origin) => origin.trim()).filter(Boolean)
-  : (process.env.NODE_ENV === 'production' ? [] : ['http://localhost:5173']);
-const vercelOrigin = process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : undefined;
-const allowedOrigins = [...configuredOrigins, process.env.RENDER_EXTERNAL_URL, vercelOrigin].filter(Boolean);
-
 const app = express();
+app.set("trust proxy", 1);
+const allowedOrigins = [
+  "http://localhost:5173",
+  "http://localhost:3000",
+  "https://malipk.vercel.app",
+  process.env.CLIENT_URL,
+  process.env.FRONTEND_URL,
+].filter(Boolean);
+
 const server = http.createServer(app);
 const isVercel = Boolean(process.env.VERCEL);
 const backendDirectory = path.dirname(fileURLToPath(import.meta.url));
@@ -40,13 +43,18 @@ const frontendIndex = path.join(frontendDist, 'index.html');
 
 app.disable('x-powered-by');
 app.use(helmet());
-app.use(cors({
-  origin(origin, callback) {
-    if (!origin || allowedOrigins.includes(origin)) return callback(null, true);
-    callback(new Error('Origin is not allowed by CORS.'));
-  },
-  credentials: true
-}));
+app.use(
+  cors({
+    origin: function (origin, callback) {
+      if (!origin || allowedOrigins.includes(origin) || origin.endsWith(".vercel.app")) {
+        callback(null, true);
+      } else {
+        callback(new Error("Origin is not allowed by CORS."));
+      }
+    },
+    credentials: true,
+  })
+);
 app.use(express.json({ limit: '1mb' }));
 app.use(express.urlencoded({ extended: true, limit: '1mb' }));
 app.use(cookieParser());
