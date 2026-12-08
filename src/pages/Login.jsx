@@ -85,7 +85,7 @@ function Login() {
             {notice && <p className="form-success" role="status">{notice}</p>}
 
             <button type="submit" className="login-btn" disabled={submitting}>
-              {submitting ? 'Please wait…' : recovery ? 'Send reset link' : 'Sign in securely'}
+              {submitting ? 'Please wait…' : recovery ? 'Send reset link' : 'Admin Login'}
               {!submitting && <FiArrowUpRight />}
             </button>
           </form>

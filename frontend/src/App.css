@@ -56,6 +56,14 @@ button {
   justify-content: space-between;
 }
 
+.topbar-admin-link {
+  margin-left: 14px;
+  color: #e4eadf;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 .navbar {
   background: #fff;
   position: sticky;
@@ -114,6 +122,10 @@ button {
 .nav-links a:hover,
 .login-link:hover {
   color: #8a9c68;
+}
+
+.nav-links .admin-login-link {
+  display: none;
 }
 
 .nav-actions {
@@ -804,6 +816,12 @@ button {
     padding: 12px 5px;
     border-top: 1px solid #edf0e8;
     font-size: 14px;
+  }
+
+  .nav-links .admin-login-link {
+    display: block;
+    color: var(--green);
+    font-weight: 700;
   }
 
   .hero-section {
@@ -2064,6 +2082,18 @@ button {
   font-size: 13px;
   text-align: center;
   margin-top: 27px;
+}
+
+.auth-admin-link {
+  margin: 18px 0 0;
+  color: #7c837a;
+  font-size: 13px;
+  text-align: center;
+}
+
+.auth-admin-link a {
+  color: #34734c;
+  font-weight: 700;
 }
 
 .auth-security-note {

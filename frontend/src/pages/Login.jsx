@@ -170,6 +170,10 @@ function Login() {
             Don't have an account? <Link to="/signup">Create account</Link>
           </p>
 
+          <p className="auth-admin-link">
+            Administrator? <a href="https://control.mali.pk/login">Go to Admin Login</a>
+          </p>
+
           <p className="auth-security-note">
             Secure access to your Mali.pk account
           </p>

@@ -63,7 +63,7 @@ function App() {
   <div className="topbar">
     <div className="container topbar-inner">
       <span><FiMapPin /> Growing greener communities across Pakistan</span>
-      <span className="topbar-right"><FiMail /> hello@mali.pk</span>
+      <span className="topbar-right"><FiMail /> hello@mali.pk <a className="topbar-admin-link" href="https://control.mali.pk/login">Admin Login</a></span>
     </div>
   </div>
 
@@ -92,6 +92,7 @@ function App() {
         <Link to="/plant-doctors" onClick={closeMenu}>Plant Doctors</Link>
         <Link to="/find-a-gardener" onClick={closeMenu}>Find a Gardener</Link>
         <Link to="/contact" onClick={closeMenu}>Contact</Link>
+        <a className="admin-login-link" href="https://control.mali.pk/login" onClick={closeMenu}>Admin Login</a>
       </nav>
 
       <div className="nav-actions">
