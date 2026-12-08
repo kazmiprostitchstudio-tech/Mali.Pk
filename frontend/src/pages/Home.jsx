@@ -119,6 +119,7 @@ function App() {
               <div className="hero-buttons">
                 <a className="btn" href="#services">Explore Services <FiArrowRight /></a>
                 <a className="btn btn-outline-light" href="#about">Discover Mali.pk</a>
+                <a className="btn btn-outline-light" href="https://control.mali.pk/login">Admin Login <FiArrowRight /></a>
               </div>
               <div className="hero-note">
                 <span className="hero-note-icon"><FiHeart /></span>
