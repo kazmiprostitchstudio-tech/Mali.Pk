@@ -1,8 +1,37 @@
 import mongoose from 'mongoose';
 import Order from '../models/Order.js';
+import Payment from '../models/Payment.js';
 import Product from '../models/Product.js';
 import { ApiError, apiResponse } from '../utils/apiResponse.js';
 import { createNotification } from '../utils/notifications.js';
+import { getPaymentMethod } from '../utils/paymentMethods.js';
+import { createSafepayCheckout } from '../utils/safepay.js';
+
+async function rollbackUnpaidOrder(orderId, paymentId) {
+  const session = await mongoose.startSession();
+  try {
+    await session.withTransaction(async () => {
+      const [order, payment] = await Promise.all([
+        Order.findOne({ _id: orderId, paymentStatus: 'pending' }).session(session),
+        Payment.findOne({ _id: paymentId, status: 'pending' }).session(session)
+      ]);
+      if (!order || !payment) throw new Error('Unable to safely roll back the unpaid order.');
+
+      for (const item of order.items) {
+        const result = await Product.updateOne(
+          { _id: item.product },
+          { $inc: { stock: item.quantity } },
+          { session }
+        );
+        if (result.matchedCount !== 1) throw new Error('Unable to restore product inventory after checkout failure.');
+      }
+      await Payment.deleteOne({ _id: payment.id }, { session });
+      await Order.deleteOne({ _id: order.id }, { session });
+    });
+  } finally {
+    await session.endSession();
+  }
+}
 
 export async function listOrders(req, res) {
   const filter = req.user.role === 'admin'
@@ -18,12 +47,26 @@ export async function listOrders(req, res) {
 }
 
 export async function createOrder(req, res) {
-  const { items, shippingAddress } = req.body;
-  if (!Array.isArray(items) || items.length === 0 || !shippingAddress?.trim()) {
+  const { items, shippingAddress, paymentMethod = 'cash-on-delivery' } = req.body;
+  if (!Array.isArray(items) || items.length === 0 || typeof shippingAddress !== 'string' || !shippingAddress.trim()) {
     throw new ApiError(400, 'At least one product and a shipping address are required.');
+  }
+  if (items.length > 50) throw new ApiError(400, 'An order cannot contain more than 50 line items.');
+  if (items.some((item) =>
+      !item ||
+      typeof item.productId !== 'string' ||
+      !mongoose.isValidObjectId(item.productId) ||
+      !Number.isInteger(item.quantity) ||
+      item.quantity < 1
+    )) throw new ApiError(400, 'Every order item must contain a valid product ID and positive integer quantity.');
+  const selectedMethod = getPaymentMethod(paymentMethod);
+  if (!selectedMethod || !selectedMethod.enabled) {
+    throw new ApiError(400, 'Choose a configured payment method.');
   }
   const session = await mongoose.startSession();
   let order;
+  let payment;
+  let vendorIds = [];
   try {
     await session.withTransaction(async () => {
       const productIds = [...new Set(items.map((item) => item.productId))];
@@ -53,13 +96,61 @@ export async function createOrder(req, res) {
         items: orderItems,
         shippingAddress,
         total,
-        paymentMethod: 'cash-on-delivery'
+        paymentMethod: selectedMethod.id,
+        paymentStatus: 'pending'
       }], { session });
+      [payment] = await Payment.create([{
+        order: order.id,
+        customer: req.user.id,
+        method: selectedMethod.id,
+        amount: total,
+        currency: 'PKR',
+        status: 'pending'
+      }], { session });
+      vendorIds = [...new Set(orderItems.map((item) => String(item.vendor)))];
     });
   } finally {
     await session.endSession();
   }
-  for (const vendorId of new Set(orderItems.map((item) => String(item.vendor)))) {
+  let checkoutUrl = null;
+  if (selectedMethod.id === 'safepay') {
+    try {
+      const checkout = await createSafepayCheckout({ orderId: order.id, amount: payment.amount });
+      const updateSession = await mongoose.startSession();
+      try {
+        await updateSession.withTransaction(async () => {
+          const paymentResult = await Payment.updateOne(
+            { _id: payment.id, status: 'pending' },
+            {
+              $set: { providerReference: checkout.tracker, checkoutUrl: checkout.checkoutUrl, status: 'initiated' },
+              $addToSet: { providerReferences: checkout.tracker }
+            },
+            { session: updateSession }
+          );
+          const orderResult = await Order.updateOne(
+            { _id: order.id, paymentStatus: 'pending' },
+            { $set: { paymentStatus: 'initiated' } },
+            { session: updateSession }
+          );
+          if (paymentResult.modifiedCount !== 1 || orderResult.modifiedCount !== 1) {
+            throw new Error('Unable to save the Safepay checkout session.');
+          }
+        });
+      } finally {
+        await updateSession.endSession();
+      }
+      payment.status = 'initiated';
+      payment.providerReference = checkout.tracker;
+      payment.checkoutUrl = checkout.checkoutUrl;
+      order.paymentStatus = 'initiated';
+      checkoutUrl = checkout.checkoutUrl;
+    } catch (error) {
+      await rollbackUnpaidOrder(order.id, payment.id);
+      console.error('Safepay checkout initialization failed.', error instanceof Error ? error.message : 'Unknown provider error.');
+      throw new ApiError(502, 'Safepay checkout could not be initialized. No order was placed. Please try again.');
+    }
+  }
+  for (const vendorId of vendorIds) {
     await createNotification(req, {
       recipient: vendorId,
       title: 'New order received',
@@ -68,7 +159,17 @@ export async function createOrder(req, res) {
       link: `/vendor/orders/${order.id}`
     });
   }
-  return apiResponse(res, 201, { order }, 'Order placed.');
+  return apiResponse(res, 201, {
+    order,
+    payment: {
+      id: payment.id,
+      method: payment.method,
+      status: payment.status,
+      amount: payment.amount,
+      instructions: selectedMethod.instructions,
+      checkoutUrl
+    }
+  }, 'Order placed.');
 }
 
 export async function updateOrderStatus(req, res) {

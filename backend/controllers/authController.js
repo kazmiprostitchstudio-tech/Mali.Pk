@@ -3,6 +3,7 @@ import jwt from 'jsonwebtoken';
 import User from '../models/User.js';
 import { ApiError, apiResponse } from '../utils/apiResponse.js';
 import { isEmailConfigured, sendEmail } from '../utils/sendEmail.js';
+import { isAllowedAdmin } from '../utils/adminAccess.js';
 import {
   hashToken,
   refreshCookieOptions,
@@ -17,6 +18,7 @@ const publicUser = (user) => ({
   phone: user.phone,
   city: user.city,
   role: user.role,
+  isActive: user.isActive !== false,
   address: user.address,
   provider: user.provider,
   settings: user.settings,
@@ -57,6 +59,10 @@ export async function login(req, res) {
   if (!user || !(await user.comparePassword(password))) {
     throw new ApiError(401, 'Email or password is incorrect.');
   }
+  if (user.isActive === false) throw new ApiError(403, 'This account has been disabled.');
+  if (user.role === 'admin' && !isAllowedAdmin(user)) {
+    throw new ApiError(403, 'This administrator account is not authorized for the control panel.');
+  }
   if (user.role !== 'customer' && user.role !== 'admin' && user.provider.applicationStatus !== 'approved') {
     throw new ApiError(403, 'Your provider account is not approved yet.');
   }
@@ -80,6 +86,10 @@ export async function refresh(req, res) {
   const user = await User.findById(payload.sub).select('+refreshTokenHash');
   if (!user || !user.refreshTokenHash || user.refreshTokenHash !== hashToken(token)) {
     throw new ApiError(401, 'Refresh token has been revoked.');
+  }
+  if (user.isActive === false) throw new ApiError(403, 'This account has been disabled.');
+  if (user.role === 'admin' && !isAllowedAdmin(user)) {
+    throw new ApiError(403, 'This administrator account is not authorized for the control panel.');
   }
   const accessToken = await issueTokens(res, user, payload.rememberMe === true);
   return apiResponse(res, 200, { user: publicUser(user), accessToken });
@@ -166,11 +176,15 @@ export async function resetPassword(req, res) {
     passwordResetExpires: { $gt: new Date() }
   }).select('+passwordResetTokenHash +passwordResetExpires +refreshTokenHash');
   if (!user) throw new ApiError(400, 'The password reset link is invalid or expired.');
+  if (user.role === 'admin' && password.length < 12) {
+    throw new ApiError(400, 'Administrator passwords must be at least 12 characters long.');
+  }
 
   user.password = password;
   user.passwordResetTokenHash = undefined;
   user.passwordResetExpires = undefined;
   user.refreshTokenHash = undefined;
+  user.authVersion = (user.authVersion || 0) + 1;
   await user.save();
   res.clearCookie('refreshToken', { ...refreshCookieOptions(), maxAge: undefined });
   return apiResponse(res, 200, null, 'Password updated. Please sign in.');

@@ -7,10 +7,11 @@ process.env.JWT_SECRET = 'test-access-secret-with-at-least-32-characters';
 process.env.JWT_REFRESH_SECRET = 'test-refresh-secret-with-at-least-32-characters';
 
 test('access tokens identify the user and assigned role', () => {
-  const token = signAccessToken({ id: 'user-123', role: 'customer' });
+  const token = signAccessToken({ id: 'user-123', role: 'customer', authVersion: 4 });
   const payload = jwt.verify(token, process.env.JWT_SECRET);
   assert.equal(payload.sub, 'user-123');
   assert.equal(payload.role, 'customer');
+  assert.equal(payload.authVersion, 4);
 });
 
 test('refresh tokens have a separate signing secret and token purpose', () => {

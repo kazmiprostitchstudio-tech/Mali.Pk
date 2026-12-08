@@ -20,12 +20,17 @@ function Marketplace() {
   const navigate = useNavigate()
   const [searchParams, setSearchParams] = useSearchParams()
   const requestedProductRef = useRef(searchParams.get('product'))
-  const { user } = useAuth()
+  const { user, loading: authLoading } = useAuth()
   const [products, setProducts] = useState([])
+  const [paymentMethods, setPaymentMethods] = useState([])
+  const [paymentMethod, setPaymentMethod] = useState('cash-on-delivery')
+  const [transferPayment, setTransferPayment] = useState(null)
+  const [paymentReference, setPaymentReference] = useState('')
   const [cart, setCart] = useState(readCart)
   const [address, setAddress] = useState('')
   const [loading, setLoading] = useState(true)
   const [submitting, setSubmitting] = useState(false)
+  const [gatewayPayment, setGatewayPayment] = useState(null)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
   const [savedProducts, setSavedProducts] = useState(new Set())
@@ -58,6 +63,17 @@ function Marketplace() {
   }, [setSearchParams])
 
   useEffect(() => {
+    let active = true
+    api('/payments/methods')
+      .then((result) => {
+        if (!active) return
+        setPaymentMethods(result.methods || [])
+      })
+      .catch((requestError) => { if (active) setError(requestError.message) })
+    return () => { active = false }
+  }, [])
+
+  useEffect(() => {
     localStorage.setItem(CART_KEY, JSON.stringify(cart))
   }, [cart])
 
@@ -71,6 +87,49 @@ function Marketplace() {
       .catch((requestError) => { if (active) setError(requestError.message) })
     return () => { active = false }
   }, [user])
+
+  const safepayOrderId = searchParams.get('payment_order')
+  const safepayCancelled = searchParams.get('payment_result') === 'cancelled'
+
+  useEffect(() => {
+    if (!safepayOrderId || authLoading) return
+    if (!user) return
+
+    let active = true
+    let timer
+    let attempts = 0
+    const refreshPaymentStatus = async () => {
+      try {
+        const result = await api(`/payments/${safepayOrderId}/status`)
+        if (!active) return
+        setGatewayPayment(result.payment)
+        if (result.payment.status === 'paid') {
+          setError('')
+          setNotice(`Payment for order ${result.payment.orderId} is confirmed.`)
+          return
+        }
+        if (result.payment.status === 'failed') {
+          setNotice('Safepay did not complete this payment. You can try again below.')
+          return
+        }
+        if (safepayCancelled) {
+          setNotice('Checkout was canceled. Your order is unpaid; continue checkout below when ready.')
+        } else if (attempts >= 9) {
+          setNotice('Safepay is still confirming this payment. You can check again shortly.')
+          return
+        }
+        attempts += 1
+        timer = setTimeout(refreshPaymentStatus, 2000)
+      } catch (requestError) {
+        if (active) setError(requestError.message)
+      }
+    }
+    refreshPaymentStatus()
+    return () => {
+      active = false
+      clearTimeout(timer)
+    }
+  }, [safepayOrderId, safepayCancelled, authLoading, user])
 
   const cartItems = useMemo(() => cart.map((entry) => ({
     ...entry,
@@ -127,12 +186,66 @@ function Marketplace() {
         method: 'POST',
         body: jsonBody({
           items: cartItems.map(({ productId, quantity }) => ({ productId, quantity })),
-          shippingAddress: address
+          shippingAddress: address,
+          paymentMethod
         })
       })
+      if (paymentMethod === 'safepay') {
+        if (typeof result.payment?.checkoutUrl !== 'string') {
+          throw new Error('Safepay did not return a checkout link. Your order was not cleared from the cart.')
+        }
+        setCart([])
+        setAddress('')
+        window.location.assign(result.payment.checkoutUrl)
+        return
+      }
       setCart([])
       setAddress('')
-      setNotice(`Order ${result.order._id} placed successfully. Payment method: cash on delivery.`)
+      setPaymentReference('')
+      if (paymentMethod === 'cash-on-delivery') {
+        setTransferPayment(null)
+        setNotice(`Order ${result.order._id} placed. Pay cash when it is delivered.`)
+      } else {
+        setTransferPayment(result)
+        setNotice(`Order ${result.order._id} created. Complete the transfer and submit its reference below.`)
+      }
+    } catch (requestError) {
+      setError(requestError.message)
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  const continueSafepayCheckout = async () => {
+    if (!gatewayPayment?.orderId) return
+    setSubmitting(true)
+    setError('')
+    try {
+      const result = await api(`/payments/${gatewayPayment.orderId}/checkout`, { method: 'POST' })
+      if (typeof result.checkoutUrl !== 'string') throw new Error('Safepay did not return a checkout link.')
+      window.location.assign(result.checkoutUrl)
+    } catch (requestError) {
+      setError(requestError.message)
+      setSubmitting(false)
+    }
+  }
+
+  const submitPaymentReference = async (event) => {
+    event.preventDefault()
+    if (!transferPayment?.order?._id) return
+    setSubmitting(true)
+    setError('')
+    try {
+      const result = await api(`/payments/${transferPayment.order._id}/reference`, {
+        method: 'POST',
+        body: jsonBody({ reference: paymentReference })
+      })
+      setTransferPayment((current) => ({
+        ...current,
+        payment: { ...current.payment, status: result.payment.status }
+      }))
+      setPaymentReference('')
+      setNotice(result.message || 'Payment reference submitted for review.')
     } catch (requestError) {
       setError(requestError.message)
     } finally {
@@ -151,6 +264,20 @@ function Marketplace() {
 
       {error && <p role="alert" className="marketplace-message error">{error}</p>}
       {notice && <p role="status" className="marketplace-message">{notice}</p>}
+      {!notice && safepayOrderId && !authLoading && !user && (
+        <p role="status" className="marketplace-message">Sign in again to check the status of your Safepay order.</p>
+      )}
+      {gatewayPayment && (
+        <section className="transfer-payment-panel" aria-label="Safepay payment status">
+          <h2>Safepay payment</h2>
+          <p>Order <strong>#{String(gatewayPayment.orderId).slice(-8).toUpperCase()}</strong> · {gatewayPayment.status}</p>
+          {gatewayPayment.status !== 'paid' && (
+            <button type="button" onClick={continueSafepayCheckout} disabled={submitting}>
+              {submitting ? 'Opening checkout…' : gatewayPayment.status === 'failed' ? 'Try Safepay again' : 'Continue secure checkout'}
+            </button>
+          )}
+        </section>
+      )}
       {loading && <p role="status">Loading products…</p>}
       {!loading && !error && products.length === 0 && <p>No products are currently listed by approved vendors.</p>}
 
@@ -191,9 +318,47 @@ function Marketplace() {
           <form onSubmit={placeOrder}>
             <label htmlFor="shipping-address">Delivery address</label>
             <textarea id="shipping-address" value={address} onChange={(event) => setAddress(event.target.value)} required maxLength={1000} />
-            <p>Total: <strong>Rs. {total.toLocaleString('en-PK')}</strong> · Cash on delivery</p>
+            <fieldset className="payment-method-options">
+              <legend>Choose payment method</legend>
+              {paymentMethods.map((method) => (
+                <label className="payment-method-option" key={method.id}>
+                  <input type="radio" name="payment-method" value={method.id} checked={paymentMethod === method.id} onChange={() => setPaymentMethod(method.id)} />
+                  <span>
+                    <strong>{method.label}</strong>
+                    {method.id === 'safepay'
+                      ? <small>Pay securely through Safepay hosted checkout.</small>
+                      : method.id !== 'cash-on-delivery' && <small>Transfer manually, then submit the transaction reference for admin review.</small>}
+                  </span>
+                </label>
+              ))}
+            </fieldset>
+            <p>Total: <strong>Rs. {total.toLocaleString('en-PK')}</strong> · {paymentMethods.find((method) => method.id === paymentMethod)?.label || 'Loading payment options…'}</p>
             <button type="submit" disabled={submitting}>{submitting ? 'Placing order…' : user ? 'Place order' : 'Sign in to place order'}</button>
           </form>
+        )}
+        {transferPayment && (
+          <div className="transfer-payment-panel">
+            <h3>Complete your transfer</h3>
+            <p>Order <strong>#{String(transferPayment.order._id).slice(-8).toUpperCase()}</strong> · Rs. {Number(transferPayment.payment.amount).toLocaleString('en-PK')}</p>
+            <p className="transfer-method">{paymentMethods.find((method) => method.id === transferPayment.payment.method)?.label}</p>
+            {transferPayment.payment.instructions ? (
+              <dl className="transfer-details">
+                {transferPayment.payment.instructions.bankName && <><dt>Bank</dt><dd>{transferPayment.payment.instructions.bankName}</dd></>}
+                <dt>Account title</dt><dd>{transferPayment.payment.instructions.accountName}</dd>
+                <dt>Account / wallet number</dt><dd>{transferPayment.payment.instructions.accountNumber}</dd>
+                {transferPayment.payment.instructions.iban && <><dt>IBAN</dt><dd>{transferPayment.payment.instructions.iban}</dd></>}
+              </dl>
+            ) : <p>Transfer instructions are unavailable. Contact support before paying.</p>}
+            {transferPayment.payment.status === 'awaiting-review' ? (
+              <p className="transfer-pending" role="status">Reference submitted. Payment is waiting for admin verification.</p>
+            ) : (
+              <form onSubmit={submitPaymentReference}>
+                <label htmlFor="payment-reference">Bank / wallet transaction reference</label>
+                <input id="payment-reference" value={paymentReference} onChange={(event) => setPaymentReference(event.target.value)} minLength="4" maxLength="120" required />
+                <button type="submit" disabled={submitting || !transferPayment.payment.instructions}>{submitting ? 'Submitting…' : 'Submit reference for review'}</button>
+              </form>
+            )}
+          </div>
         )}
       </section>
     </main>

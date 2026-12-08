@@ -1,6 +1,6 @@
 
-import { NavLink, useNavigate } from 'react-router-dom';
-import { useAuth } from '../../context/AuthContext';
+import { NavLink, useLocation, useNavigate } from 'react-router-dom';
+import { useAuth } from '../../context/contextStore';
 
 import {
   FiGrid,
@@ -11,58 +11,68 @@ import {
   FiPackage,
   FiCalendar,
   FiCreditCard,
-  FiSettings,
+  FiFileText,
+  FiMessageSquare,
   FiLogOut,
-  FiShield
+  FiShield,
+  FiX
 } from 'react-icons/fi';
 
-import './Sidebar.css';
+const menuItems = [
+  { name: 'Overview', path: '/dashboard', icon: <FiGrid /> },
+  { name: 'Customers', path: '/manage/users?role=customer', icon: <FiUsers /> },
+  { name: 'Gardeners', path: '/manage/users?role=gardener', icon: <FiUserCheck /> },
+  { name: 'Nursery vendors', path: '/manage/users?role=nurseryvendor', icon: <FiShoppingBag /> },
+  { name: 'Plant doctors', path: '/manage/users?role=plantdoctor', icon: <FiActivity /> },
+  { name: 'Applications', path: '/manage/applications', icon: <FiFileText /> },
+  { name: 'Products', path: '/manage/products', icon: <FiPackage /> },
+  { name: 'Orders', path: '/manage/orders', icon: <FiShoppingBag /> },
+  { name: 'Payments', path: '/manage/payments', icon: <FiCreditCard /> },
+  { name: 'Bookings', path: '/manage/bookings', icon: <FiCalendar /> },
+  { name: 'Complaints', path: '/manage/complaints', icon: <FiShield /> },
+  { name: 'Contact inbox', path: '/manage/messages', icon: <FiMessageSquare /> }
+];
 
-function Sidebar() {
+function Sidebar({ open, onNavigate }) {
   const navigate = useNavigate();
+  const location = useLocation();
   const { logout } = useAuth();
 
-  const menuItems = [
-    { name: 'Dashboard', path: '/dashboard', icon: <FiGrid /> },
-    { name: 'Customers', path: '/customers', icon: <FiUsers /> },
-    { name: 'Gardeners', path: '/gardeners', icon: <FiUserCheck /> },
-    { name: 'Nursery Vendors', path: '/vendors', icon: <FiShoppingBag /> },
-    { name: 'Plant Doctors', path: '/doctors', icon: <FiActivity /> },
-    { name: 'Orders', path: '/orders', icon: <FiPackage /> },
-    { name: 'Bookings', path: '/bookings', icon: <FiCalendar /> },
-    { name: 'Payments', path: '/payments', icon: <FiCreditCard /> },
-    { name: 'Settings', path: '/settings', icon: <FiSettings /> }
-  ];
-
-  const handleLogout = () => {
-    logout();
+  const handleLogout = async () => {
+    await logout();
     navigate('/login');
   };
 
   return (
-    <aside className="admin-sidebar">
+    <aside className={`admin-sidebar ${open ? 'sidebar-open' : ''}`}>
 
       <div className="sidebar-brand">
         <div className="sidebar-logo">
-          <FiShield />
+          <span>m</span>
         </div>
 
         <div>
-          <h2>Control Center</h2>
-          <span>Private Administration</span>
+          <h2>Mali<span className="brand-accent">.pk</span></h2>
+          <span>ADMIN CONTROL CENTER</span>
         </div>
+        <button className="sidebar-close" aria-label="Close navigation" onClick={onNavigate}><FiX /></button>
       </div>
 
       <div className="sidebar-menu">
-        <p className="sidebar-label">MAIN MENU</p>
+        <p className="sidebar-label">WORKSPACE</p>
 
         {menuItems.map((item) => (
           <NavLink
             key={item.path}
             to={item.path}
-            className={({ isActive }) =>
-              isActive ? 'sidebar-link active' : 'sidebar-link'
-            }
+            onClick={onNavigate}
+            className={() => {
+              const isOverview = item.path === '/dashboard';
+              const isActive = isOverview
+                ? location.pathname === item.path
+                : `${location.pathname}${location.search}` === item.path;
+              return isActive ? 'sidebar-link active' : 'sidebar-link';
+            }}
           >
             <span className="sidebar-icon">{item.icon}</span>
             <span>{item.name}</span>
@@ -74,14 +84,14 @@ function Sidebar() {
         <div className="sidebar-security">
           <FiShield />
           <div>
-            <strong>Secure Panel</strong>
-            <span>Restricted Access</span>
+            <strong>Protected workspace</strong>
+            <span>Admin role required</span>
           </div>
         </div>
 
         <button className="sidebar-logout" onClick={handleLogout}>
           <FiLogOut />
-          Logout
+          Sign out securely
         </button>
       </div>
 

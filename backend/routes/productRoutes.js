@@ -8,16 +8,19 @@ import {
   listProducts,
   listMyProducts,
   toggleWishlist,
+  uploadProductImages,
   updateProduct,
   wishlist
 } from '../controllers/productController.js';
 import { asyncHandler } from '../utils/apiResponse.js';
+import { productImageUploads } from '../middlewares/uploadMiddleware.js';
 
 const router = Router();
 router.get('/', asyncHandler(listProducts));
 router.get('/mine', protect, allowRoles('nurseryvendor', 'admin'), asyncHandler(listMyProducts));
 router.get('/wishlist', protect, asyncHandler(wishlist));
 router.put('/:id/wishlist', protect, asyncHandler(toggleWishlist));
+router.post('/images', protect, allowRoles('nurseryvendor', 'admin'), productImageUploads, asyncHandler(uploadProductImages));
 router.get('/:id', asyncHandler(getProduct));
 router.post('/', protect, allowRoles('nurseryvendor', 'admin'), asyncHandler(createProduct));
 router.patch('/:id', protect, allowRoles('nurseryvendor', 'admin'), asyncHandler(updateProduct));

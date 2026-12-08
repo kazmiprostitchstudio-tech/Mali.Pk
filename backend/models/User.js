@@ -28,6 +28,8 @@ const userSchema = new mongoose.Schema({
     default: 'customer',
     index: true
   },
+  isActive: { type: Boolean, default: true, index: true },
+  authVersion: { type: Number, default: 0 },
   address: { type: String, trim: true, default: '' },
   provider: { type: providerSchema, default: () => ({}) },
   wishlist: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Product' }],

@@ -3,7 +3,7 @@ import jwt from 'jsonwebtoken';
 
 export function signAccessToken(user) {
   return jwt.sign(
-    { sub: user.id, role: user.role },
+    { sub: user.id, role: user.role, authVersion: user.authVersion || 0 },
     process.env.JWT_SECRET,
     { expiresIn: process.env.JWT_ACCESS_EXPIRES_IN || '15m' }
   );

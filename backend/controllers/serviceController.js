@@ -17,7 +17,8 @@ export async function listProviders(req, res) {
   const role = req.query.type ? providerRoles[req.query.type] || req.query.type : null;
   const filter = {
     role: role ? { $eq: role } : { $in: ['gardener', 'plantdoctor', 'nurseryvendor'] },
-    'provider.applicationStatus': 'approved'
+    'provider.applicationStatus': 'approved',
+    isActive: { $ne: false }
   };
   if (req.query.city) filter['provider.city'] = new RegExp(`^${escapeRegex(String(req.query.city).slice(0, 60))}$`, 'i');
   const search = String(req.query.search || '').trim().slice(0, 100);
@@ -37,9 +38,7 @@ export async function submitProviderApplication(req, res) {
   if (!profilePhotoFile || documentFiles.length === 0) {
     throw new ApiError(400, 'A profile photo and at least one supporting document are required.');
   }
-  if (!profilePhotoFile.mimetype.startsWith('image/')) {
-    throw new ApiError(400, 'The profile photo must be an image.');
-  }
+  if (!profilePhotoFile.mimetype.startsWith('image/')) throw new ApiError(400, 'The profile photo must be an image.');
   if (!providerRoles[fields.providerType]) throw new ApiError(400, 'Choose a valid provider type.');
   const email = fields.email?.toLowerCase().trim();
   if (!fields.fullName || !email || !fields.phone || !fields.city || !fields.experience || !fields.qualification || !fields.description) {

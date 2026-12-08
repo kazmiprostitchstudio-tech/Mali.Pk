@@ -5740,6 +5740,135 @@ button {
   background: #fff0f0;
 }
 
+.payment-method-options {
+  display: grid;
+  gap: 9px;
+  margin: 4px 0;
+  padding: 13px;
+  border: 1px solid #e3e9e1;
+  border-radius: 10px;
+}
+
+.payment-method-options legend {
+  padding: 0 5px;
+  color: var(--green);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.payment-method-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px;
+  border: 1px solid #edf0ea;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.payment-method-option:has(input:checked) {
+  border-color: #9db8a1;
+  background: #f4f8f2;
+}
+
+.payment-method-option input {
+  width: auto;
+  min-height: auto;
+  margin-top: 2px;
+  accent-color: var(--green);
+}
+
+.payment-method-option span {
+  display: grid;
+  gap: 4px;
+}
+
+.payment-method-option strong {
+  color: #284332;
+  font-size: 12px;
+}
+
+.payment-method-option small {
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.transfer-payment-panel {
+  display: grid;
+  gap: 11px;
+  margin-top: 18px;
+  padding: 18px;
+  border: 1px solid #dfe9dd;
+  border-radius: 12px;
+  background: #f8fbf6;
+}
+
+.transfer-payment-panel h3 {
+  margin: 0;
+  color: var(--green);
+  font-size: 17px;
+}
+
+.transfer-payment-panel p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.transfer-method {
+  font-weight: 700;
+}
+
+.transfer-details {
+  display: grid;
+  grid-template-columns: minmax(110px, .7fr) 1.3fr;
+  gap: 8px 12px;
+  margin: 0;
+  padding: 12px;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.transfer-details dt {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.transfer-details dd {
+  margin: 0;
+  color: #294b35;
+  font-size: 11px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.transfer-payment-panel form {
+  display: grid;
+  gap: 9px;
+}
+
+.transfer-payment-panel form label {
+  color: #354d3c;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.transfer-payment-panel form input {
+  min-height: 42px;
+  padding: 10px;
+  border: 1px solid #dce5da;
+  border-radius: 8px;
+  font: inherit;
+}
+
+.transfer-pending {
+  padding: 10px;
+  border-radius: 8px;
+  color: #426d4b !important;
+  background: #eaf5e9;
+}
+
 @media (max-width: 650px) {
   .marketplace-page,
   .community-page,
@@ -5756,5 +5885,14 @@ button {
 
   .provider-product-form {
     grid-template-columns: 1fr;
+  }
+
+  .transfer-details {
+    grid-template-columns: 1fr;
+    gap: 5px;
+  }
+
+  .transfer-details dd {
+    margin-bottom: 5px;
   }
 }

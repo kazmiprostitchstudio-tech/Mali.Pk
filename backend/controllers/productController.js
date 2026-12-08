@@ -1,5 +1,6 @@
 import Product from '../models/Product.js';
 import User from '../models/User.js';
+import { uploadImage } from '../config/cloudinary.js';
 import { ApiError, apiResponse } from '../utils/apiResponse.js';
 
 export async function listProducts(req, res) {
@@ -29,6 +30,12 @@ export async function getProduct(req, res) {
 export async function createProduct(req, res) {
   const product = await Product.create({ ...req.body, vendor: req.user.id });
   return apiResponse(res, 201, { product }, 'Product created.');
+}
+
+export async function uploadProductImages(req, res) {
+  if (!req.files?.length) throw new ApiError(400, 'Choose at least one product image.');
+  const images = await Promise.all(req.files.map((file) => uploadImage(file.buffer, 'malli/products')));
+  return apiResponse(res, 201, { images }, 'Product images uploaded.');
 }
 
 export async function updateProduct(req, res) {

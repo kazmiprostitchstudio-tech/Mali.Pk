@@ -8,6 +8,7 @@ import postRoutes from './postRoutes.js';
 import chatRoutes from './chatRoutes.js';
 import notificationRoutes from './notificationRoutes.js';
 import adminRoutes from './adminRoutes.js';
+import paymentRoutes from './paymentRoutes.js';
 
 const router = Router();
 router.use('/auth', authRoutes);
@@ -18,5 +19,6 @@ router.use('/bookings', bookingRoutes);
 router.use('/posts', postRoutes);
 router.use('/messages', chatRoutes);
 router.use('/notifications', notificationRoutes);
+router.use('/payments', paymentRoutes);
 router.use('/admin', adminRoutes);
 export default router;

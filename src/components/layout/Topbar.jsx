@@ -1,48 +1,28 @@
 
-import { FiSearch, FiBell, FiUser, FiChevronDown } from 'react-icons/fi';
-import { useAuth } from '../../context/AuthContext';
+import { FiMenu, FiShield } from 'react-icons/fi';
+import { useAuth } from '../../context/contextStore';
 
-import './Topbar.css';
-
-function Topbar() {
+function Topbar({ onMenuClick }) {
   const { admin } = useAuth();
 
   return (
     <header className="admin-topbar">
-
-      <div className="topbar-search">
-        <FiSearch />
-        <input
-          type="text"
-          placeholder="Search anything..."
-        />
+      <button className="topbar-menu-button" onClick={onMenuClick} aria-label="Open navigation">
+        <FiMenu />
+      </button>
+      <div className="topbar-context">
+        <span className="topbar-context-icon"><FiShield /></span>
+        <span>Platform administration</span>
       </div>
-
-      <div className="topbar-right">
-
-        <button
-          className="topbar-notification"
-          aria-label="Notifications"
-        >
-          <FiBell />
-          <span className="notification-dot"></span>
-        </button>
-
-        <div className="topbar-profile">
-          <div className="profile-avatar">
-            <FiUser />
-          </div>
-
-          <div className="profile-info">
-            <h4>{admin?.name || 'Super Admin'}</h4>
-            <span>Administrator</span>
-          </div>
-
-          <FiChevronDown className="profile-arrow" />
+      <div className="topbar-profile">
+        <div className="profile-avatar">
+          {(admin?.fullName || 'A').charAt(0).toUpperCase()}
         </div>
-
+        <div className="profile-info">
+          <strong>{admin?.fullName || 'Administrator'}</strong>
+          <span>{admin?.email}</span>
+        </div>
       </div>
-
     </header>
   );
 }

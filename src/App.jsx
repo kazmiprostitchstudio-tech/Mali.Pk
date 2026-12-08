@@ -1,27 +1,22 @@
 
+import { useState } from 'react';
 import { Routes, Route, Navigate, Outlet } from 'react-router-dom';
 
-import { useAuth } from './context/AuthContext';
+import { useAuth } from './context/contextStore';
 
 import Login from './pages/Login';
 import Dashboard from './pages/Dashboard';
-import Customers from './pages/Customers';
-import Gardeners from './pages/Gardeners';
-import Vendors from './pages/Vendors';
-import Doctors from './pages/Doctors';
-import Orders from './pages/Orders';
-import Bookings from './pages/Bookings';
-import Payments from './pages/Payments';
-import Settings from './pages/Settings';
-import ActivityLogs from './pages/ActivityLogs';
+import AdminManagement from './pages/AdminManagement';
+import ResetPassword from './pages/ResetPassword';
 
 import Sidebar from './components/layout/Sidebar';
 import Topbar from './components/layout/Topbar';
 
 function ProtectedRoute({ children }) {
-  const { admin } = useAuth();
+  const { admin, loading } = useAuth();
 
-  if (!admin || admin.role !== 'superadmin') {
+  if (loading) return <div className="auth-loading">Checking secure session…</div>;
+  if (!admin || admin.role !== 'admin') {
     return <Navigate to="/login" replace />;
   }
 
@@ -29,12 +24,14 @@ function ProtectedRoute({ children }) {
 }
 
 function AdminLayout() {
+  const [sidebarOpen, setSidebarOpen] = useState(false);
   return (
     <div className="admin-layout">
-      <Sidebar />
+      <Sidebar open={sidebarOpen} onNavigate={() => setSidebarOpen(false)} />
+      {sidebarOpen && <button className="sidebar-backdrop" aria-label="Close navigation" onClick={() => setSidebarOpen(false)} />}
 
       <main className="admin-main">
-        <Topbar />
+        <Topbar onMenuClick={() => setSidebarOpen((open) => !open)} />
 
         <Outlet />
       </main>
@@ -43,7 +40,8 @@ function AdminLayout() {
 }
 
 function App() {
-  const { admin } = useAuth();
+  const { admin, loading } = useAuth();
+  if (loading) return <div className="auth-loading">Checking secure session…</div>;
 
   return (
     <Routes>
@@ -68,6 +66,7 @@ function App() {
             : <Login />
         }
       />
+      <Route path="/reset-password" element={<ResetPassword />} />
 
       {/* Protected Admin Routes */}
       <Route
@@ -79,23 +78,16 @@ function App() {
       >
         <Route path="/dashboard" element={<Dashboard />} />
 
-        <Route path="/customers" element={<Customers />} />
-
-        <Route path="/gardeners" element={<Gardeners />} />
-
-        <Route path="/vendors" element={<Vendors />} />
-
-        <Route path="/doctors" element={<Doctors />} />
-
-        <Route path="/orders" element={<Orders />} />
-
-        <Route path="/bookings" element={<Bookings />} />
-
-        <Route path="/payments" element={<Payments />} />
-
-        <Route path="/settings" element={<Settings />} />
-
-        <Route path="/activity-logs" element={<ActivityLogs />} />
+        <Route path="/manage/:section" element={<AdminManagement />} />
+        <Route path="/customers" element={<Navigate to="/manage/users?role=customer" replace />} />
+        <Route path="/gardeners" element={<Navigate to="/manage/users?role=gardener" replace />} />
+        <Route path="/vendors" element={<Navigate to="/manage/users?role=nurseryvendor" replace />} />
+        <Route path="/doctors" element={<Navigate to="/manage/users?role=plantdoctor" replace />} />
+        <Route path="/orders" element={<Navigate to="/manage/orders" replace />} />
+        <Route path="/bookings" element={<Navigate to="/manage/bookings" replace />} />
+        <Route path="/payments" element={<Navigate to="/manage/orders" replace />} />
+        <Route path="/settings" element={<Navigate to="/manage/users" replace />} />
+        <Route path="/activity-logs" element={<Navigate to="/dashboard" replace />} />
       </Route>
 
       {/* Invalid Routes */}

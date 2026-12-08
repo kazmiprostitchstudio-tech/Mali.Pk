@@ -23,7 +23,7 @@ import {
   FiMoreHorizontal
 } from 'react-icons/fi';
 
-import { useAuth } from '../../context/AuthContext';
+import { useAuth } from '../../context/contextStore';
 import './GardenerDashboard.css';
 
 const initialBookings = [

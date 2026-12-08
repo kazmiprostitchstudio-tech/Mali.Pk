@@ -11,7 +11,7 @@ import {
   FiEyeOff,
 } from 'react-icons/fi';
 
-import { useAuth } from '../../context/AuthContext';
+import { useAuth } from '../../context/contextStore';
 import './Login.css';
 
 function Login() {
@@ -32,8 +32,8 @@ function Login() {
     try {
       const loggedInUser = await login(email, password);
 
-      if (loggedInUser.role === 'superadmin') {
-        navigate('/admin-dashboard');
+      if (loggedInUser.role === 'admin') {
+        navigate('/dashboard');
       } else if (loggedInUser.role === 'gardener') {
         navigate('/gardener-dashboard');
       } else if (loggedInUser.role === 'nurseryvendor') {
@@ -141,12 +141,6 @@ function Login() {
                 {!loading && <FiArrowRight />}
               </button>
             </form>
-
-            <div className="login-help">
-              <p>Vendor Demo Credentials</p>
-              <p>Email: vendor@mali.pk</p>
-              <p>Password: Vendor123</p>
-            </div>
 
             <div className="login-register-link">
               Don't have an account?
