@@ -49,7 +49,7 @@ export async function api(path, options = {}, canRefresh = true) {
   }
 
   const result = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(result.message || `Request failed (${response.status}).`);
+  if (!response.ok) throw new Error(result.errorDetail || result.message || `Request failed (${response.status}).`);
   return result.data;
 }
 

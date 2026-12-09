@@ -22,6 +22,8 @@ export function errorHandler(error, _req, res, _next) {
   if (statusCode >= 500) console.error(error);
   return res.status(statusCode).json({
     success: false,
-    message: statusCode === 500 ? 'An unexpected server error occurred.' : error.message
+    message: error.message || 'An unexpected server error occurred.',
+    errorDetail: error.message,
+    stack: process.env.NODE_ENV === 'development' ? error.stack : undefined
   });
 }
