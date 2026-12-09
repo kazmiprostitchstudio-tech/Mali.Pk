@@ -91,6 +91,17 @@ app.use(errorHandler);
 const io = isVercel ? null : initializeSocket(server, allowedOrigins);
 app.set('io', io);
 
+// Global error guards to prevent blank crashes
+process.on('uncaughtException', (error) => {
+  console.error('UNCAUGHT EXCEPTION:', error);
+  process.exit(1);
+});
+
+process.on('unhandledRejection', (reason) => {
+  console.error('UNHANDLED REJECTION:', reason);
+  process.exit(1);
+});
+
 const port = Number(process.env.PORT || 5000);
 await connectDatabase();
 if (process.env.NODE_ENV !== 'production' || !process.env.VERCEL) {

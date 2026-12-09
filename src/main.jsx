@@ -5,15 +5,24 @@ import { BrowserRouter } from 'react-router-dom';
 
 import App from './App';
 import { AuthProvider } from './context/AuthContext';
+import ErrorBoundary from './components/ErrorBoundary';
 
 import './App.css';
 
-ReactDOM.createRoot(document.getElementById('root')).render(
-  <React.StrictMode>
+function Root() {
+  return (
     <BrowserRouter>
       <AuthProvider>
-        <App />
+        <ErrorBoundary fallbackComponent={<div className="app-error">Something went wrong. Please try refreshing the page.</div>}>
+          <App />
+        </ErrorBoundary>
       </AuthProvider>
     </BrowserRouter>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(
+  <React.StrictMode>
+    <Root />
   </React.StrictMode>
 );

@@ -1,4 +1,3 @@
-
 import { useState } from 'react';
 import { Routes, Route, Navigate, Outlet } from 'react-router-dom';
 
@@ -11,6 +10,7 @@ import ResetPassword from './pages/ResetPassword';
 
 import Sidebar from './components/layout/Sidebar';
 import Topbar from './components/layout/Topbar';
+import AdminErrorMonitor from './components/AdminErrorMonitor';
 
 function ProtectedRoute({ children }) {
   const { admin, loading } = useAuth();
@@ -29,10 +29,10 @@ function AdminLayout() {
     <div className="admin-layout">
       <Sidebar open={sidebarOpen} onNavigate={() => setSidebarOpen(false)} />
       {sidebarOpen && <button className="sidebar-backdrop" aria-label="Close navigation" onClick={() => setSidebarOpen(false)} />}
+      <AdminErrorMonitor />
 
       <main className="admin-main">
         <Topbar onMenuClick={() => setSidebarOpen((open) => !open)} />
-
         <Outlet />
       </main>
     </div>
