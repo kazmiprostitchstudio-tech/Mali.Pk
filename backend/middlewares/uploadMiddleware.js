@@ -1,4 +1,5 @@
 import { ApiError } from '../utils/apiResponse.js';
+import { parseMultipartForm } from '../utils/fileParser.js';
 
 export function matchesFileSignature(file) {
   const { buffer, mimetype } = file;
@@ -15,5 +16,71 @@ export function validateFiles(files, allowedTypes = ['image/jpeg', 'image/png', 
     if (!allowedTypes.includes(file.mimetype) || !matchesFileSignature(file)) {
       throw new ApiError(400, 'An uploaded file does not match its declared file type.');
     }
+  }
+}
+
+// Multer-based upload middleware for product images
+// Uses parseMultipartForm to extract files, validates them, and attaches to req.files
+export function productImageUploads(req, res, next) {
+  try {
+    // Parse the multipart form to extract files
+    parseMultipartForm(req, ['images']).then((files) => {
+      if (!files?.length) {
+        return next(new ApiError(400, 'Choose at least one product image.'));
+      }
+      // Validate the files
+      validateFiles(files, ['image/jpeg', 'image/png', 'image/webp', 'application/pdf']);
+      // Attach validated files to req for the controller
+      req.uploadedFiles = files;
+      next();
+    }).catch((error) => {
+      next(error);
+    });
+  } catch (error) {
+    next(error);
+  }
+}
+
+// Multer-based upload middleware for post creation
+// Uses parseMultipartForm to extract files, validates them, and attaches to req.files
+export function postUploads(req, res, next) {
+  try {
+    // Parse the multipart form to extract files
+    parseMultipartForm(req, ['images']).then((files) => {
+      if (!files?.length) {
+        return next(new ApiError(400, 'Choose at least one post image.'));
+      }
+      // Validate the files
+      validateFiles(files, ['image/jpeg', 'image/png', 'image/webp', 'application/pdf']);
+      // Attach validated files to req for the controller
+      req.uploadedFiles = files;
+      next();
+    }).catch((error) => {
+      next(error);
+    });
+  } catch (error) {
+    next(error);
+  }
+}
+
+// Multer-based upload middleware for provider applications
+// Uses parseMultipartForm to extract files, validates them, and attaches to req.files
+export function providerUploads(req, res, next) {
+  try {
+    // Parse the multipart form to extract files
+    parseMultipartForm(req, ['documents']).then((files) => {
+      if (!files?.length) {
+        return next(new ApiError(400, 'Choose at least one document.'));
+      }
+      // Validate the files
+      validateFiles(files, ['image/jpeg', 'image/png', 'image/webp', 'application/pdf']);
+      // Attach validated files to req for the controller
+      req.uploadedFiles = files;
+      next();
+    }).catch((error) => {
+      next(error);
+    });
+  } catch (error) {
+    next(error);
   }
 }
