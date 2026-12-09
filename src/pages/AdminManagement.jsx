@@ -218,7 +218,19 @@ function AdminManagement() {
           <FiRefreshCw className={loading ? 'spinning' : ''} />
           Refresh
         </button>
-        <button className="editor-save" onClick={() => setEditingProduct(null)} title="Add product">
+        <button className="editor-save" onClick={() => {
+        setEditingProduct(null);
+        setProductForm({
+          name: '',
+          category: '',
+          description: '',
+          price: '',
+          stock: '',
+          images: []
+        });
+        setProductFiles([]);
+        setProductFileError('');
+      }} title="Add product">
           <FiPlus size={18} /> Add product
         </button>
       </div>
@@ -282,12 +294,15 @@ function AdminManagement() {
         </div>
       )}
 
-      {editingProduct && productForm && (
+      { productForm && (
         <div className="modal-backdrop" role="presentation">
           <section className="product-editor" role="dialog" aria-modal="true" aria-labelledby="product-editor-title">
             <div className="editor-heading">
               <div><p className="eyebrow">MARKETPLACE / PRODUCT DETAILS</p><h2 id="product-editor-title">Edit product</h2></div>
-              <button type="button" className="editor-close" onClick={() => setEditingProduct(null)} aria-label="Close product editor">×</button>
+              <button type="button" className="editor-close" onClick={() => {
+        setEditingProduct(null);
+        setProductForm(null);
+      }} aria-label="Close product editor">×</button>
             </div>
             <form onSubmit={saveProduct}>
               <label>Product name<input required maxLength="160" value={productForm.name} onChange={(event) => setProductForm({ ...productForm, name: event.target.value })} /></label>
