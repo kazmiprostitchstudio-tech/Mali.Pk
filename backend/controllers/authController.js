@@ -63,7 +63,7 @@ export async function login(req, res) {
   if (user.role === 'admin' && !isAllowedAdmin(user)) {
     throw new ApiError(403, 'This administrator account is not authorized for the control panel.');
   }
-  if (user.role !== 'customer' && user.role !== 'admin' && user.provider.applicationStatus !== 'approved') {
+  if (user.role !== 'customer' && user.role !== 'admin' && (!user.provider || user.provider.applicationStatus !== 'approved')) {
     throw new ApiError(403, 'Your provider account is not approved yet.');
   }
 
