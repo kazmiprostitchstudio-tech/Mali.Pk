@@ -2,6 +2,7 @@ import Product from '../models/Product.js';
 import User from '../models/User.js';
 import { uploadImage } from '../config/cloudinary.js';
 import { ApiError, apiResponse } from '../utils/apiResponse.js';
+import { parseMultipartForm } from '../utils/fileParser.js';
 
 export async function listProducts(req, res) {
   const page = Math.max(1, Number(req.query.page) || 1);
@@ -33,8 +34,9 @@ export async function createProduct(req, res) {
 }
 
 export async function uploadProductImages(req, res) {
-  if (!req.files?.length) throw new ApiError(400, 'Choose at least one product image.');
-  const images = await Promise.all(req.files.map((file) => uploadImage(file.buffer, 'malli/products')));
+  const files = await parseMultipartForm(req, ['images']);
+  if (!files?.length) throw new ApiError(400, 'Choose at least one product image.');
+  const images = await Promise.all(files.map((file) => uploadImage(file.buffer, 'malli/products')));
   return apiResponse(res, 201, { images }, 'Product images uploaded.');
 }
 

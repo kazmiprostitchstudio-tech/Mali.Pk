@@ -5,6 +5,7 @@ import User from '../models/User.js';
 import { uploadImage } from '../config/cloudinary.js';
 import { ApiError, apiResponse } from '../utils/apiResponse.js';
 import { createNotification } from '../utils/notifications.js';
+import { parseMultipartForm } from '../utils/fileParser.js';
 
 const providerRoles = {
   Gardener: 'gardener',
@@ -32,13 +33,17 @@ export async function listProviders(req, res) {
 }
 
 export async function submitProviderApplication(req, res) {
+  const allFiles = await parseMultipartForm(req, ['profilePhoto', 'documents']);
+  const profilePhotoFile = allFiles.find((f) => f.name === 'profilePhoto');
+  const documentFiles = allFiles.filter((f) => f.name === 'documents');
+
   const fields = req.body;
-  const profilePhotoFile = req.files?.profilePhoto?.[0];
-  const documentFiles = req.files?.documents || [];
   if (!profilePhotoFile || documentFiles.length === 0) {
     throw new ApiError(400, 'A profile photo and at least one supporting document are required.');
   }
-  if (!profilePhotoFile.mimetype.startsWith('image/')) throw new ApiError(400, 'The profile photo must be an image.');
+  if (!profilePhotoFile.mimetype?.startsWith('image/') && !profilePhotoFile.originalName?.match(/\.(jpg|jpeg|png|webp)$/i)) {
+    throw new ApiError(400, 'The profile photo must be an image.');
+  }
   if (!providerRoles[fields.providerType]) throw new ApiError(400, 'Choose a valid provider type.');
   const email = fields.email?.toLowerCase().trim();
   if (!fields.fullName || !email || !fields.phone || !fields.city || !fields.experience || !fields.qualification || !fields.description) {

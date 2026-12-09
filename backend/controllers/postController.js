@@ -1,6 +1,7 @@
 import Post from '../models/Post.js';
 import { uploadImage } from '../config/cloudinary.js';
 import { ApiError, apiResponse } from '../utils/apiResponse.js';
+import { parseMultipartForm } from '../utils/fileParser.js';
 
 export async function listPosts(req, res) {
   const page = Math.max(1, Number(req.query.page) || 1);
@@ -14,7 +15,10 @@ export async function listPosts(req, res) {
 
 export async function createPost(req, res) {
   if (!req.body.body?.trim()) throw new ApiError(400, 'Post text is required.');
-  const images = await Promise.all((req.files || []).map((file) => uploadImage(file.buffer, 'malli/community')));
+
+  const files = await parseMultipartForm(req, ['images']);
+  const images = await Promise.all(files.map((file) => uploadImage(file.buffer, 'malli/community')));
+
   const post = await Post.create({ author: req.user.id, body: req.body.body, images });
   await post.populate('author', 'fullName role provider.profilePhoto');
   return apiResponse(res, 201, { post }, 'Post published.');
