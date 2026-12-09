@@ -131,7 +131,7 @@ function AdminManagement() {
 
   const saveProduct = async (event) => {
     event.preventDefault();
-    if (!editingProduct || !productForm) return;
+    if (!productForm) return;
     if (productFileError) {
       setActionError(productFileError);
       return;
@@ -147,21 +147,37 @@ function AdminManagement() {
         const uploaded = await api('/products/images', { method: 'POST', body: upload });
         images = [...images, ...uploaded.images];
       }
-      await api(`/products/${editingProduct._id}`, {
-        method: 'PATCH',
-        body: jsonBody({
-          name: productForm.name.trim(),
-          category: productForm.category.trim(),
-          description: productForm.description.trim(),
-          price: Number(productForm.price),
-          stock: Number(productForm.stock),
-          images
-        })
-      });
+      if (editingProduct) {
+        // Update existing product
+        await api(`/products/${editingProduct._id}`, {
+          method: 'PATCH',
+          body: jsonBody({
+            name: productForm.name.trim(),
+            category: productForm.category.trim(),
+            description: productForm.description.trim(),
+            price: Number(productForm.price),
+            stock: Number(productForm.stock),
+            images
+          })
+        });
+      } else {
+        // Add new product
+        await api('/products', {
+          method: 'POST',
+          body: jsonBody({
+            name: productForm.name.trim(),
+            category: productForm.category.trim(),
+            description: productForm.description.trim(),
+            price: Number(productForm.price),
+            stock: Number(productForm.stock),
+            images
+          })
+        });
+      }
       setEditingProduct(null);
       setProductForm(null);
       setProductFiles([]);
-      setNotice('Product details saved.');
+      setNotice(editingProduct ? 'Product details saved.' : 'Product added.');
       setReloadKey((key) => key + 1);
     } catch (saveError) {
       setActionError(saveError.message);
@@ -201,6 +217,9 @@ function AdminManagement() {
         <button className="quiet-button" onClick={() => { setActionError(''); setReloadKey((key) => key + 1); }} disabled={loading}>
           <FiRefreshCw className={loading ? 'spinning' : ''} />
           Refresh
+        </button>
+        <button className="editor-save" onClick={() => setEditingProduct(null)} title="Add product">
+          <FiPlus size={18} /> Add product
         </button>
       </div>
 
