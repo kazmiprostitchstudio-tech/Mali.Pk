@@ -11,7 +11,7 @@ import './App.css';
 
 function Root() {
   return (
-    <BrowserRouter>
+    <BrowserRouter basename={import.meta.env.BASE_URL}>
       <AuthProvider>
         <ErrorBoundary fallbackComponent={<div className="app-error">Something went wrong. Please try refreshing the page.</div>}>
           <App />

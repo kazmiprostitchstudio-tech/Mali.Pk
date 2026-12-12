@@ -63,7 +63,7 @@ function App() {
   <div className="topbar">
     <div className="container topbar-inner">
       <span><FiMapPin /> Growing greener communities across Pakistan</span>
-      <span className="topbar-right"><FiMail /> hello@mali.pk <a className="topbar-admin-link" href="https://control.mali.pk/login">Admin Login</a></span>
+      <span className="topbar-right"><FiMail /> hello@mali.pk <a className="topbar-admin-link" href="/control/login">Admin Login</a></span>
     </div>
   </div>
 
@@ -92,7 +92,7 @@ function App() {
         <Link to="/plant-doctors" onClick={closeMenu}>Plant Doctors</Link>
         <Link to="/find-a-gardener" onClick={closeMenu}>Find a Gardener</Link>
         <Link to="/contact" onClick={closeMenu}>Contact</Link>
-        <a className="admin-login-link" href="https://control.mali.pk/login" onClick={closeMenu}>Admin Login</a>
+        <a className="admin-login-link" href="/control/login" onClick={closeMenu}>Admin Login</a>
       </nav>
 
       <div className="nav-actions">
@@ -119,7 +119,7 @@ function App() {
               <div className="hero-buttons">
                 <a className="btn" href="#services">Explore Services <FiArrowRight /></a>
                 <a className="btn btn-outline-light" href="#about">Discover Mali.pk</a>
-                <a className="btn btn-outline-light" href="https://control.mali.pk/login">Control Panel <FiArrowRight /></a>
+                <a className="btn btn-outline-light" href="/control/login">Control Panel <FiArrowRight /></a>
               </div>
               <div className="hero-note">
                 <span className="hero-note-icon"><FiHeart /></span>

@@ -1,11 +1,19 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "buildCommand": "npm --prefix frontend install --no-package-lock && npm --prefix frontend run build",
-  "outputDirectory": "frontend/dist",
+  "buildCommand": "npm --prefix frontend install --no-package-lock && npm --prefix frontend run build -- --outDir ../dist --emptyOutDir && npm run build -- --outDir dist/control --base /control/",
+  "outputDirectory": "dist",
   "rewrites": [
     {
       "source": "/api/:path*",
       "destination": "/api/index"
+    },
+    {
+      "source": "/control",
+      "destination": "/control/index.html"
+    },
+    {
+      "source": "/control/:path*",
+      "destination": "/control/index.html"
     },
     {
       "source": "/:path*",
