@@ -1,6 +1,5 @@
 import { useState } from 'react';
-import { Routes, Route, Navigate, Outlet, Link } from 'react-router-dom';
-import { FiArrowUpRight } from 'react-icons/fi';
+import { Routes, Route, Navigate, Outlet } from 'react-router-dom';
 
 import { useAuth } from './context/contextStore';
 
@@ -40,25 +39,6 @@ function AdminLayout() {
   );
 }
 
-function HomePage() {
-  return (
-    <main className="control-home">
-      <section className="control-home-card">
-        <div className="control-home-logo" aria-hidden="true">m<span>.</span></div>
-        <p className="control-home-eyebrow">MALI.PK CONTROL CENTER</p>
-        <h1>Welcome to your control panel</h1>
-        <p className="control-home-description">
-          Sign in to manage the Mali.pk platform, users, orders, and bookings.
-        </p>
-        <Link className="control-home-login" to="/login">
-          Admin Login <FiArrowUpRight aria-hidden="true" />
-        </Link>
-        <p className="control-home-note">Secure access for authorized administrators only</p>
-      </section>
-    </main>
-  );
-}
-
 function App() {
   const { admin, loading } = useAuth();
   if (loading) return <div className="auth-loading">Checking secure session…</div>;
@@ -66,12 +46,7 @@ function App() {
   return (
     <Routes>
 
-      <Route
-        path="/"
-        element={
-          admin ? <Navigate to="/dashboard" replace /> : <HomePage />
-        }
-      />
+      <Route path="/" element={<Navigate to={admin ? '/dashboard' : '/login'} replace />} />
 
       {/* Login */}
       <Route

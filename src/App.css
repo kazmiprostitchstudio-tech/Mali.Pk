@@ -245,18 +245,6 @@ button:disabled, select:disabled { cursor: not-allowed; opacity: .63; }
 .editor-save { min-height: 36px; padding: 0 14px; border: 0; border-radius: 8px; color: #fff; background: var(--forest); font-size: 10px; font-weight: 700; }
 .editor-save:hover:not(:disabled) { background: #23583a; }
 
-.control-home { display: grid; min-height: 100vh; place-items: center; padding: 24px; background: radial-gradient(circle at 50% 25%, #edf5ed, var(--canvas) 58%); }
-.control-home-card { width: min(100%, 520px); padding: 54px 48px; border: 1px solid var(--border); border-radius: 20px; background: var(--surface); box-shadow: 0 22px 65px rgba(28,57,38,.09); text-align: center; }
-.control-home-logo { display: grid; width: 66px; height: 66px; margin: 0 auto 25px; place-items: center; border-radius: 20px; color: #d6efda; background: var(--forest-deep); font-family: Georgia, serif; font-size: 49px; line-height: 1; }
-.control-home-logo span { color: #8ed29e; }
-.control-home-eyebrow { margin-bottom: 12px; color: var(--leaf); font-size: 10px; font-weight: 800; letter-spacing: 1.5px; }
-.control-home-card h1 { margin: 0; color: #1b2b20; font-size: clamp(25px, 5vw, 34px); letter-spacing: -1px; }
-.control-home-description { max-width: 370px; margin: 13px auto 25px; color: var(--muted); font-size: 13px; line-height: 1.7; }
-.control-home-login { display: inline-flex; min-width: 180px; height: 46px; align-items: center; justify-content: center; gap: 9px; border-radius: 9px; color: #fff; background: var(--forest); font-size: 12px; font-weight: 700; text-decoration: none; transition: background .15s ease, transform .15s ease; }
-.control-home-login:hover { transform: translateY(-1px); background: #23583a; }
-.control-home-login:focus-visible { outline: 3px solid #80ae89; outline-offset: 3px; }
-.control-home-note { margin-top: 21px; color: #8a968d; font-size: 10px; }
-
 .login-screen { display: grid; min-height: 100vh; grid-template-columns: minmax(300px, .9fr) minmax(390px, 1.1fr); background: #fff; }
 .login-decoration { position: relative; display: flex; overflow: hidden; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; color: #f2f8f2; background: radial-gradient(circle at 50% 40%, #286143 0, #173e2c 42%, #102d20 100%); }
 .login-decoration::after { position: absolute; right: -120px; bottom: -180px; width: 480px; height: 480px; border: 1px solid rgba(255,255,255,.11); border-radius: 50%; content: ""; }
@@ -319,7 +307,6 @@ button:disabled, select:disabled { cursor: not-allowed; opacity: .63; }
   .login-mobile-brand { display: block; }
 }
 @media (max-width: 480px) {
-  .control-home-card { padding: 42px 25px; }
   .dashboard-stats, .secondary-stats { grid-template-columns: 1fr 1fr; gap: 9px; }
   .stat-card { padding: 13px; }
   .stat-card h2 { font-size: 21px; }
