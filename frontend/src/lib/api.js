@@ -1,4 +1,10 @@
-const API_URL = (import.meta.env.VITE_API_URL || '/api/v1').replace(/\/$/, '')
+function resolveApiUrl(configuredUrl) {
+  const value = configuredUrl?.trim().replace(/\/+$/, '')
+  if (!value) return '/api/v1'
+  return /\/api\/v1$/i.test(value) ? value : `${value}/api/v1`
+}
+
+const API_URL = resolveApiUrl(import.meta.env.VITE_API_URL)
 let accessToken = null
 let refreshPromise = null
 

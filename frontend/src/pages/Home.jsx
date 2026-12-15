@@ -36,12 +36,47 @@ async function loadProducts() {
   return firstPage.items.concat(...additionalPages.map((page) => page.items))
 }
 
+async function loadProviders(role) {
+  const firstPage = await api(`/users?role=${encodeURIComponent(role)}&limit=${PRODUCT_PAGE_SIZE}&page=1`)
+  if (!Array.isArray(firstPage.items)) throw new Error('The provider directory returned an invalid response.')
+
+  const pageCount = Math.max(1, Number(firstPage.pages) || 1)
+  const additionalPages = await Promise.all(
+    Array.from({ length: pageCount - 1 }, (_, index) =>
+      api(`/users?role=${encodeURIComponent(role)}&limit=${PRODUCT_PAGE_SIZE}&page=${index + 2}`)
+    )
+  )
+  if (additionalPages.some((page) => !Array.isArray(page.items))) {
+    throw new Error('The provider directory returned an invalid response.')
+  }
+  return firstPage.items.concat(...additionalPages.map((page) => page.items))
+}
+
 function providerName(provider) {
-  return provider.fullName || provider.name || 'Approved professional'
+  return provider.name || provider.fullName || provider.businessName || 'Approved professional'
 }
 
 function providerCity(provider) {
-  return provider.provider?.city || provider.city || ''
+  return provider.city || provider.provider?.city || ''
+}
+
+function providerAvatar(provider) {
+  return provider.avatar || provider.provider?.avatar || provider.profilePhoto || provider.provider?.profilePhoto || '/favicon.svg'
+}
+
+function providerRating(provider) {
+  const rating = Number(provider.rating ?? provider.provider?.rating)
+  return Number.isFinite(rating) && rating > 0 ? rating.toFixed(1) : 'New'
+}
+
+function validMapsUrl(url, fallback) {
+  try {
+    const parsedUrl = new URL(url)
+    if (parsedUrl.protocol === 'https:' || parsedUrl.protocol === 'http:') return parsedUrl.href
+  } catch {
+    // Use a generated Google Maps search URL when no valid URL is configured.
+  }
+  return fallback
 }
 
 function Home() {
@@ -68,8 +103,8 @@ function Home() {
     let active = true
     async function loadMarketplaceData() {
       const results = await Promise.allSettled([
-        api('/services/providers?type=gardener'),
-        api('/services/providers?type=nurseryvendor'),
+        loadProviders('gardener'),
+        loadProviders('vendor'),
         loadProducts()
       ])
       if (!active) return
@@ -81,7 +116,7 @@ function Home() {
           setter([])
           return
         }
-        const items = key === 'products' ? result.value : result.value?.items
+        const items = result.value
         if (!Array.isArray(items)) {
           errors[key] = `Unable to load ${label}: the server returned an invalid response.`
           setter([])
@@ -132,13 +167,14 @@ function Home() {
     !query ||
     providerName(gardener).toLowerCase().includes(query) ||
     providerCity(gardener).toLowerCase().includes(query) ||
-    gardener.provider?.specialization?.toLowerCase().includes(query)
+    (gardener.specialization || gardener.provider?.specialization || '').toLowerCase().includes(query)
   )
   const filteredNurseries = nurseries.filter((nursery) =>
     !query ||
     providerName(nursery).toLowerCase().includes(query) ||
+    (nursery.businessName || '').toLowerCase().includes(query) ||
     providerCity(nursery).toLowerCase().includes(query) ||
-    nursery.provider?.description?.toLowerCase().includes(query)
+    (nursery.description || nursery.provider?.description || '').toLowerCase().includes(query)
   )
   const filteredProducts = products.filter((product) =>
     !query ||
@@ -165,6 +201,7 @@ function Home() {
         : [...items, { productId: product._id, quantity: 1 }]
     })
     setToast(`${product.name} added to cart.`)
+    setCartOpen(true)
   }
 
   const removeCartItem = (productId) => {
@@ -233,7 +270,7 @@ function Home() {
           <div className="mali-section-header">
             <div>
               <p className="mali-eyebrow">GREEN SPACES, GROWN TOGETHER</p>
-              <h1>Hire approved Pakistani gardeners (Malis)</h1>
+              <h1>Hire Verified Pakistani Gardeners (Malis)</h1>
             </div>
             <Link className="mali-see-all" to="/find-a-gardener">See all gardeners <span aria-hidden="true">→</span></Link>
           </div>
@@ -251,12 +288,13 @@ function Home() {
                 return (
                   <article key={gardener._id} className="mali-gardener-avatar-card">
                     <div className="mali-avatar-ring">
-                      <img src={gardener.provider?.profilePhoto || '/favicon.svg'} alt={name} />
-                      <span className="mali-100-verified">Approved</span>
+                      <img src={providerAvatar(gardener)} alt={name} />
+                      {gardener.available !== false && <span className="mali-online-dot" aria-label="Available" />}
+                      <span className="mali-100-verified">100% Verified</span>
                     </div>
                     <h2 className="mali-gardener-name">{name}</h2>
                     <p className="mali-gardener-detail">
-                      {gardener.provider?.specialization || providerCity(gardener) || 'Gardening professional'}
+                      {gardener.specialization || gardener.provider?.specialization || providerCity(gardener) || 'Gardening professional'}
                     </p>
                     <button type="button" className="mali-hire-btn" onClick={() => setSelectedGardener(gardener)}>
                       Hire Mali
@@ -272,7 +310,7 @@ function Home() {
           <div className="mali-section-header">
             <div>
               <p className="mali-eyebrow">LOCAL NURSERY PARTNERS</p>
-              <h2>Approved nurseries</h2>
+              <h2>Verified Nurseries</h2>
             </div>
             <Link className="mali-see-all" to="/marketplace">Shop products <span aria-hidden="true">→</span></Link>
           </div>
@@ -288,20 +326,23 @@ function Home() {
               {filteredNurseries.map((nursery) => {
                 const name = providerName(nursery)
                 const city = providerCity(nursery)
+                const mapsUrl = validMapsUrl(nursery.googleMapsUrl, nurseryMapsUrl(nursery))
                 return (
                   <article key={nursery._id} className="mali-nursery-card">
                     <div className="mali-nursery-cover">
-                      <img src={nursery.provider?.profilePhoto || '/favicon.svg'} alt={name} />
-                      <span className="mali-approved-badge">Approved</span>
+                      <img src={providerAvatar(nursery)} alt={nursery.businessName || name} />
+                      <span className="mali-rating-badge">★ {providerRating(nursery)}</span>
                     </div>
                     <div className="mali-nursery-body">
                       <div className="mali-nursery-title-row">
-                        <h3>{name}</h3>
-                        <span className="mali-verified-check" aria-label="Approved nursery partner">✓</span>
+                        <h3>{nursery.businessName || name}</h3>
+                        {(nursery.isVerified || nursery.isApproved) && (
+                          <span className="mali-verified-check" aria-label="Verified nursery partner">✓ Verified</span>
+                        )}
                       </div>
-                      {nursery.provider?.description && <p className="mali-nursery-description">{nursery.provider.description}</p>}
-                      <a href={nurseryMapsUrl(nursery)} target="_blank" rel="noopener noreferrer" className="mali-maps-link">
-                        📍 View area on Google Maps
+                      {(nursery.description || nursery.provider?.description) && <p className="mali-nursery-description">{nursery.description || nursery.provider.description}</p>}
+                      <a href={mapsUrl} target="_blank" rel="noopener noreferrer" className="mali-maps-link">
+                        View on Google Maps
                       </a>
                       {city && <p className="mali-nursery-city">📌 {city}</p>}
                     </div>
@@ -316,7 +357,7 @@ function Home() {
           <div className="mali-section-header">
             <div>
               <p className="mali-eyebrow">PLANTS AND GARDEN ESSENTIALS</p>
-              <h2>Garden marketplace</h2>
+              <h2>Garden Marketplace</h2>
             </div>
             <Link className="mali-see-all" to="/marketplace">Explore marketplace <span aria-hidden="true">→</span></Link>
           </div>
@@ -339,7 +380,7 @@ function Home() {
                     <h3 className="mali-product-title">{product.name}</h3>
                     <p className="mali-product-vendor">{product.vendor?.fullName || 'Local nursery partner'}</p>
                     <div className="mali-price-row">
-                      <strong>PKR {Number(product.price).toLocaleString('en-PK')}</strong>
+                      <strong>Rs. {Number(product.price).toLocaleString('en-PK')} PKR</strong>
                       <span>{product.stock > 0 ? 'In stock' : 'Out of stock'}</span>
                     </div>
                     <button
@@ -348,7 +389,7 @@ function Home() {
                       onClick={() => addToCart(product)}
                       disabled={product.stock < 1}
                     >
-                      {product.stock > 0 ? 'Add to cart' : 'Currently unavailable'}
+                      {product.stock > 0 ? 'Add to Cart' : 'Currently unavailable'}
                     </button>
                   </div>
                 </article>

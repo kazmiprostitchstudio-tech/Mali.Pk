@@ -148,6 +148,11 @@ export async function updateUserStatus(req, res) {
   const user = await User.findOne({ _id: req.params.id, role: { $in: userRoles } }).select('+refreshTokenHash');
   if (!user) throw new ApiError(404, 'User account not found.');
   user.isActive = req.body.isActive;
+  if (req.body.isActive && user.role !== 'customer') {
+    user.isApproved = true;
+    user.isVerified = true;
+    user.provider.applicationStatus = 'approved';
+  }
   if (!user.isActive) {
     user.refreshTokenHash = undefined;
     user.authVersion = (user.authVersion || 0) + 1;
@@ -222,10 +227,14 @@ export async function reviewApplication(req, res) {
         phone: application.phone,
         password: crypto.randomBytes(32).toString('hex'),
         role: application.providerType,
+        isActive: true,
+        isApproved: true,
+        isVerified: true,
         provider: {
           city: application.city,
           experience: application.experience,
           qualification: application.qualification,
+          businessName: application.providerType === 'nurseryvendor' ? application.qualification : '',
           specialization: application.qualification,
           description: application.description,
           profilePhoto: application.profilePhoto,
@@ -248,11 +257,15 @@ export async function reviewApplication(req, res) {
       }
     } else {
       user.role = application.providerType;
+      user.isActive = true;
+      user.isApproved = true;
+      user.isVerified = true;
       user.provider = {
         ...user.provider.toObject(),
         city: application.city,
         experience: application.experience,
         qualification: application.qualification,
+        businessName: application.providerType === 'nurseryvendor' ? application.qualification : user.provider.businessName,
         specialization: application.qualification,
         description: application.description,
         profilePhoto: application.profilePhoto,

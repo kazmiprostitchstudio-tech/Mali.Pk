@@ -10,7 +10,7 @@ export async function listProducts(req, res) {
   const limit = Math.min(50, Math.max(1, Number(req.query.limit) || 20));
   const isMasterCatalog = req.query.isMasterCatalog === 'true';
   const filter = {
-    isActive: true,
+    isActive: { $ne: false },
     isMasterCatalog: isMasterCatalog ? true : { $ne: true }
   };
   if (req.query.category) filter.category = req.query.category;

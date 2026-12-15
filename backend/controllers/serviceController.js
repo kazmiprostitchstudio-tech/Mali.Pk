@@ -10,7 +10,9 @@ import { parseMultipartForm } from '../utils/fileParser.js';
 const providerRoles = {
   Gardener: 'gardener',
   'Plant Doctor': 'plantdoctor',
-  'Nursery Vendor': 'nurseryvendor'
+  'Nursery Vendor': 'nurseryvendor',
+  vendor: 'nurseryvendor',
+  doctor: 'plantdoctor'
 };
 const escapeRegex = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
@@ -18,17 +20,22 @@ export async function listProviders(req, res) {
   const role = req.query.type ? providerRoles[req.query.type] || req.query.type : null;
   const filter = {
     role: role ? { $eq: role } : { $in: ['gardener', 'plantdoctor', 'nurseryvendor'] },
-    'provider.applicationStatus': 'approved',
-    isActive: { $ne: false }
+    isActive: { $ne: false },
+    $and: [{
+      $or: [
+        { isApproved: true },
+        { 'provider.applicationStatus': 'approved' }
+      ]
+    }]
   };
   if (req.query.city) filter['provider.city'] = new RegExp(`^${escapeRegex(String(req.query.city).slice(0, 60))}$`, 'i');
   const search = String(req.query.search || '').trim().slice(0, 100);
-  if (search) filter.$or = [
+  if (search) filter.$and.push({ $or: [
     { fullName: new RegExp(escapeRegex(search), 'i') },
     { 'provider.specialization': new RegExp(escapeRegex(search), 'i') },
     { 'provider.description': new RegExp(escapeRegex(search), 'i') }
-  ];
-  const users = await User.find(filter).select('fullName role provider createdAt').limit(50).sort({ createdAt: -1 });
+  ] });
+  const users = await User.find(filter).select('fullName role city isActive isApproved isVerified provider createdAt').limit(50).sort({ createdAt: -1 });
   return apiResponse(res, 200, { items: users });
 }
 

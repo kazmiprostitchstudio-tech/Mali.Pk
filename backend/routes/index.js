@@ -9,9 +9,12 @@ import chatRoutes from './chatRoutes.js';
 import notificationRoutes from './notificationRoutes.js';
 import adminRoutes from './adminRoutes.js';
 import paymentRoutes from './paymentRoutes.js';
+import userRoutes from './userRoutes.js';
 
 const router = Router();
 router.use('/auth', authRoutes);
+router.use('/users', userRoutes);
+router.use('/providers', userRoutes);
 router.use('/products', productRoutes);
 router.use('/services', serviceRoutes);
 router.use('/orders', orderRoutes);
