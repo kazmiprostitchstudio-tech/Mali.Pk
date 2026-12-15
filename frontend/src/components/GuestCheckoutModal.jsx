@@ -16,6 +16,7 @@ export default function GuestCheckoutModal({
   cart,
   paymentMethods,
   paymentMethodsLoading,
+  paymentMethodsError = '',
   onRemoveItem,
   onClearCart,
   onClose
@@ -239,7 +240,9 @@ export default function GuestCheckoutModal({
                     />
                     <span>{method.label}</span>
                   </label>
-                )) : <p role="alert">No guest payment methods are currently available.</p>}
+                )) : <p className="mali-error-text" role="alert">
+                  {paymentMethodsError || 'No guest payment methods are currently available.'}
+                </p>}
               </fieldset>
 
               {selectedMethod && isManualPayment(selectedMethod.id) && (
