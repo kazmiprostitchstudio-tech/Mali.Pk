@@ -8,6 +8,8 @@ const productSchema = new mongoose.Schema({
   price: { type: Number, required: true, min: 0 },
   stock: { type: Number, required: true, min: 0, default: 0 },
   images: [{ type: String }],
+  isMasterCatalog: { type: Boolean, default: false, index: true },
+  masterCatalogRef: { type: mongoose.Schema.Types.ObjectId, ref: 'Product', default: null },
   isActive: { type: Boolean, default: true, index: true }
 }, { timestamps: true });
 

@@ -448,6 +448,19 @@
   white-space: nowrap;
 }
 
+.vendor-products-error,
+.vendor-products-empty {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 12px;
+  color: #89918a;
+  font-size: 12px;
+}
+
+.vendor-products-error {
+  color: #b42318;
+}
+
 /* Responsive */
 
 @media (max-width: 1100px) {

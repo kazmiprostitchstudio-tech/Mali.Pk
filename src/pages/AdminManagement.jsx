@@ -5,6 +5,7 @@ import {
   FiEdit2,
   FiEye,
   FiLock,
+  FiPlus,
   FiRefreshCw,
   FiSearch,
   FiUnlock,
@@ -170,7 +171,8 @@ function AdminManagement() {
             description: productForm.description.trim(),
             price: Number(productForm.price),
             stock: Number(productForm.stock),
-            images
+            images,
+            isMasterCatalog: productForm.isMasterCatalog === true
           })
         });
       }
@@ -226,7 +228,8 @@ function AdminManagement() {
           description: '',
           price: '',
           stock: '',
-          images: []
+          images: [],
+          isMasterCatalog: false
         });
         setProductFiles([]);
         setProductFileError('');
@@ -312,6 +315,16 @@ function AdminManagement() {
                 <label>Stock<input type="number" min="0" step="1" required value={productForm.stock} onChange={(event) => setProductForm({ ...productForm, stock: event.target.value })} /></label>
               </div>
               <label>Description<textarea required maxLength="5000" rows="4" value={productForm.description} onChange={(event) => setProductForm({ ...productForm, description: event.target.value })} /></label>
+              {!editingProduct && (
+                <label className="master-catalog-checkbox">
+                  <input
+                    type="checkbox"
+                    checked={productForm.isMasterCatalog === true}
+                    onChange={(event) => setProductForm({ ...productForm, isMasterCatalog: event.target.checked })}
+                  />
+                  Add to Universal Master Catalog
+                </label>
+              )}
               <label>Product images
                 <input type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={(event) => {
                   const files = Array.from(event.target.files || []);

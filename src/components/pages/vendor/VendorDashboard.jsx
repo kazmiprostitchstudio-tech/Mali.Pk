@@ -1,5 +1,8 @@
 
+import { useCallback, useEffect, useState } from 'react';
 import VendorLayout from '../../vendor/VendorLayout';
+import { api } from '../../../services/api';
+import UniversalMasterCatalogModal from './UniversalMasterCatalogModal';
 import './VendorDashboard.css';
 
 import {
@@ -10,7 +13,6 @@ import {
   ArrowUpRight,
   ArrowDownRight,
   Plus,
-  Eye,
   Leaf,
   AlertTriangle
 } from 'lucide-react';
@@ -89,29 +91,6 @@ const orders = [
   }
 ];
 
-const stockProducts = [
-  {
-    name: 'Snake Plant',
-    category: 'Indoor Plants',
-    stock: 3
-  },
-  {
-    name: 'Peace Lily',
-    category: 'Flowering Plants',
-    stock: 5
-  },
-  {
-    name: 'Monstera',
-    category: 'Indoor Plants',
-    stock: 2
-  },
-  {
-    name: 'Rose Plant',
-    category: 'Outdoor Plants',
-    stock: 4
-  }
-];
-
 const salesData = [
   { day: 'Mon', value: 45 },
   { day: 'Tue', value: 65 },
@@ -123,6 +102,48 @@ const salesData = [
 ];
 
 function VendorDashboard() {
+  const [products, setProducts] = useState([]);
+  const [productsLoading, setProductsLoading] = useState(true);
+  const [productsError, setProductsError] = useState('');
+  const [showCatalog, setShowCatalog] = useState(false);
+
+  const loadProducts = useCallback(async () => {
+    setProductsLoading(true);
+    setProductsError('');
+    try {
+      const result = await api('/products/mine');
+      setProducts(Array.isArray(result?.items) ? result.items : []);
+    } catch (error) {
+      setProductsError(error.message || 'Unable to load your product inventory.');
+    } finally {
+      setProductsLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    let active = true;
+    api('/products/mine', { signal: controller.signal })
+      .then((result) => {
+        if (active) setProducts(Array.isArray(result?.items) ? result.items : []);
+      })
+      .catch((error) => {
+        if (active && !controller.signal.aborted) {
+          setProductsError(error.message || 'Unable to load your product inventory.');
+        }
+      })
+      .finally(() => {
+        if (active) setProductsLoading(false);
+      });
+
+    return () => {
+      active = false;
+      controller.abort();
+    };
+  }, []);
+
+  const lowStockProducts = products.filter((product) => Number(product.stock) <= 5);
+
   return (
     <VendorLayout>
 
@@ -156,7 +177,7 @@ function VendorDashboard() {
 
                 <div className="vendor-stat-info">
                   <p>{item.title}</p>
-                  <h2>{item.value}</h2>
+                  <h2>{item.title === 'Total Products' ? products.length : item.value}</h2>
 
                   <span className="vendor-stat-change">
                     {item.change.startsWith('+') ? (
@@ -259,6 +280,16 @@ function VendorDashboard() {
                 </span>
               </button>
 
+              <button type="button" onClick={() => setShowCatalog(true)}>
+                <span className="quick-icon green">
+                  <Package size={21} />
+                </span>
+                <span>
+                  <strong>Add from Master Catalog</strong>
+                  <small>Choose a ready-to-list product</small>
+                </span>
+              </button>
+
               <button
                 onClick={() => window.location.href = '/vendor/orders'}
               >
@@ -357,8 +388,10 @@ function VendorDashboard() {
 
           <div className="vendor-stock-list">
 
-            {stockProducts.map((product) => (
-              <div className="vendor-stock-item" key={product.name}>
+            {productsError && <p className="vendor-products-error" role="alert">{productsError}</p>}
+
+            {lowStockProducts.map((product) => (
+              <div className="vendor-stock-item" key={product._id}>
 
                 <div className="vendor-stock-product">
                   <div className="vendor-stock-icon">
@@ -379,11 +412,23 @@ function VendorDashboard() {
               </div>
             ))}
 
+            {productsLoading && <p className="vendor-products-empty">Loading product inventory…</p>}
+            {!productsLoading && !productsError && lowStockProducts.length === 0 && (
+              <p className="vendor-products-empty">No low-stock products to show.</p>
+            )}
+
           </div>
 
         </div>
 
       </div>
+
+      {showCatalog && (
+        <UniversalMasterCatalogModal
+          onClose={() => setShowCatalog(false)}
+          onAdded={loadProducts}
+        />
+      )}
 
     </VendorLayout>
   );

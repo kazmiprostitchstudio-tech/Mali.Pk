@@ -25,6 +25,12 @@
   margin: 0;
 }
 
+.products-heading-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
 .add-product-btn {
   display: flex;
   align-items: center;
@@ -42,6 +48,16 @@
 
 .add-product-btn:hover {
   background: #123d2b;
+}
+
+.add-from-catalog-btn {
+  background: #fff;
+  color: #174c36;
+  border: 1px solid #174c36;
+}
+
+.add-from-catalog-btn:hover {
+  background: #e8f2e8;
 }
 
 /* Summary Cards */
@@ -187,6 +203,25 @@
   object-fit: cover;
   border-radius: 8px;
   background: #edf4eb;
+}
+
+.product-no-image {
+  width: 43px;
+  height: 43px;
+  flex: 0 0 auto;
+  border-radius: 8px;
+  background: #edf4eb;
+}
+
+.products-retry-btn {
+  display: block;
+  margin: 10px auto 0;
+  border: 0;
+  border-radius: 6px;
+  background: #174c36;
+  color: #fff;
+  padding: 8px 12px;
+  cursor: pointer;
 }
 
 .product-info strong {
@@ -424,6 +459,15 @@
 
   .products-page-heading h1 {
     font-size: 21px;
+  }
+
+  .products-heading-actions {
+    width: 100%;
+  }
+
+  .products-heading-actions button {
+    justify-content: center;
+    flex: 1 1 100%;
   }
 
   .products-summary {

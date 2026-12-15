@@ -1,6 +1,8 @@
 
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import VendorLayout from '../../vendor/VendorLayout';
+import { api } from '../../../services/api';
+import UniversalMasterCatalogModal from './UniversalMasterCatalogModal';
 import './VendorProducts.css';
 
 import {
@@ -13,54 +15,6 @@ import {
   Leaf
 } from 'lucide-react';
 
-const initialProducts = [
-  {
-    id: 1,
-    name: 'Snake Plant',
-    category: 'Indoor Plants',
-    price: 2500,
-    stock: 25,
-    status: 'Active',
-    image: 'https://images.unsplash.com/photo-1593482892290-f54927ae2b86?w=150'
-  },
-  {
-    id: 2,
-    name: 'Peace Lily',
-    category: 'Indoor Plants',
-    price: 3200,
-    stock: 18,
-    status: 'Active',
-    image: 'https://images.unsplash.com/photo-1593691509543-c55fb32e5cee?w=150'
-  },
-  {
-    id: 3,
-    name: 'Monstera Plant',
-    category: 'Indoor Plants',
-    price: 4500,
-    stock: 12,
-    status: 'Active',
-    image: 'https://images.unsplash.com/photo-1614594975525-e45190c55d0b?w=150'
-  },
-  {
-    id: 4,
-    name: 'Rose Plant',
-    category: 'Flowering Plants',
-    price: 1800,
-    stock: 4,
-    status: 'Active',
-    image: 'https://images.unsplash.com/photo-1494972308805-463bc619d34e?w=150'
-  },
-  {
-    id: 5,
-    name: 'Aloe Vera',
-    category: 'Succulents',
-    price: 1200,
-    stock: 0,
-    status: 'Inactive',
-    image: 'https://images.unsplash.com/photo-1509423350716-97f9360b4e09?w=150'
-  }
-];
-
 const emptyForm = {
   name: '',
   category: 'Indoor Plants',
@@ -69,14 +23,62 @@ const emptyForm = {
   image: ''
 };
 
+function mapProduct(product) {
+  return {
+    ...product,
+    id: product._id,
+    image: product.images?.[0] || '',
+    status: product.isActive ? 'Active' : 'Inactive'
+  };
+}
+
 function VendorProducts() {
-  const [products, setProducts] = useState(initialProducts);
+  const [products, setProducts] = useState([]);
+  const [productsLoading, setProductsLoading] = useState(true);
+  const [productsError, setProductsError] = useState('');
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('All');
   const [showForm, setShowForm] = useState(false);
+  const [showCatalog, setShowCatalog] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [form, setForm] = useState(emptyForm);
 
+  const loadProducts = useCallback(async () => {
+    setProductsLoading(true);
+    setProductsError('');
+    try {
+      const result = await api('/products/mine');
+      setProducts((Array.isArray(result?.items) ? result.items : []).map(mapProduct));
+    } catch (error) {
+      setProductsError(error.message || 'Unable to load your products.');
+    } finally {
+      setProductsLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    let active = true;
+    api('/products/mine', { signal: controller.signal })
+      .then((result) => {
+        if (active) setProducts((Array.isArray(result?.items) ? result.items : []).map(mapProduct));
+      })
+      .catch((error) => {
+        if (active && !controller.signal.aborted) {
+          setProductsError(error.message || 'Unable to load your products.');
+        }
+      })
+      .finally(() => {
+        if (active) setProductsLoading(false);
+      });
+
+    return () => {
+      active = false;
+      controller.abort();
+    };
+  }, []);
+
+  const categories = [...new Set(products.map((product) => product.category).filter(Boolean))];
   const filteredProducts = products.filter((product) => {
     const matchesSearch = product.name
       .toLowerCase()
@@ -95,7 +97,7 @@ function VendorProducts() {
   };
 
   const openEditForm = (product) => {
-    setEditingId(product.id);
+    setEditingId(product._id || product.id);
 
     setForm({
       name: product.name,
@@ -179,13 +181,24 @@ function VendorProducts() {
             <p>Manage and organize your nursery products.</p>
           </div>
 
-          <button
-            className="add-product-btn"
-            onClick={openAddForm}
-          >
-            <Plus size={19} />
-            Add New Product
-          </button>
+          <div className="products-heading-actions">
+            <button
+              type="button"
+              className="add-product-btn add-from-catalog-btn"
+              onClick={() => setShowCatalog(true)}
+            >
+              <Package size={19} />
+              Add from Master Catalog
+            </button>
+            <button
+              type="button"
+              className="add-product-btn"
+              onClick={openAddForm}
+            >
+              <Plus size={19} />
+              Add New Product
+            </button>
+          </div>
         </div>
 
         {/* Summary */}
@@ -248,11 +261,9 @@ function VendorProducts() {
                 onChange={(e) => setCategory(e.target.value)}
               >
                 <option value="All">All Categories</option>
-                <option value="Indoor Plants">Indoor Plants</option>
-                <option value="Flowering Plants">Flowering Plants</option>
-                <option value="Outdoor Plants">Outdoor Plants</option>
-                <option value="Succulents">Succulents</option>
-                <option value="Garden Tools">Garden Tools</option>
+                {categories.map((itemCategory) => (
+                  <option key={itemCategory} value={itemCategory}>{itemCategory}</option>
+                ))}
               </select>
 
             </div>
@@ -276,7 +287,18 @@ function VendorProducts() {
 
               <tbody>
 
-                {filteredProducts.length > 0 ? (
+                {productsLoading ? (
+                  <tr>
+                    <td colSpan="6" className="products-empty">Loading products…</td>
+                  </tr>
+                ) : productsError ? (
+                  <tr>
+                    <td colSpan="6" className="products-empty" role="alert">
+                      {productsError}
+                      <button type="button" className="products-retry-btn" onClick={loadProducts}>Retry</button>
+                    </td>
+                  </tr>
+                ) : filteredProducts.length > 0 ? (
 
                   filteredProducts.map((product) => (
 
@@ -285,14 +307,9 @@ function VendorProducts() {
                       <td>
                         <div className="product-info">
 
-                          <img
-                            src={product.image}
-                            alt={product.name}
-                            onError={(e) => {
-                              e.currentTarget.src =
-                                'https://placehold.co/60x60/e8f2e8/174c36?text=Plant';
-                            }}
-                          />
+                          {product.image
+                            ? <img src={product.image} alt={product.name} />
+                            : <span className="product-no-image" aria-label="No product image" />}
 
                           <strong>{product.name}</strong>
 
@@ -485,6 +502,13 @@ function VendorProducts() {
         )}
 
       </div>
+
+      {showCatalog && (
+        <UniversalMasterCatalogModal
+          onClose={() => setShowCatalog(false)}
+          onAdded={loadProducts}
+        />
+      )}
 
     </VendorLayout>
   );

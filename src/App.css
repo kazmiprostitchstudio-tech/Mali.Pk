@@ -238,6 +238,8 @@ button:disabled, select:disabled { cursor: not-allowed; opacity: .63; }
 .product-editor input, .product-editor textarea { width: 100%; padding: 10px; border: 1px solid #dfe6df; border-radius: 8px; outline: 0; color: #27382d; background: #fff; font-size: 11px; }
 .product-editor input:focus, .product-editor textarea:focus { border-color: #80ae89; box-shadow: 0 0 0 3px rgba(74,132,91,.09); }
 .product-editor input[type="file"] { padding: 8px; }
+.product-editor .master-catalog-checkbox { display: flex; align-items: center; gap: 8px; color: #47574c; font-size: 11px; }
+.product-editor .master-catalog-checkbox input { width: auto; margin: 0; }
 .product-editor textarea { resize: vertical; }
 .editor-fields { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
 .editor-help { color: #849087; font-size: 9px; font-weight: 400; }
