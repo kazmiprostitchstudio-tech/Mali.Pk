@@ -21,6 +21,7 @@ import Chat from './pages/Chat'
 import CustomerDashboard from './customer/CustomerDashboard'
 import PlantDoctorDashboard from './doctor/PlantDoctorDashboard'
 import ProtectedRoute from './auth/ProtectedRoute'
+import AdminDashboard from './pages/AdminDashboard'
 
 function App() {
   return (
@@ -45,6 +46,7 @@ function App() {
         <Route path="/customer-dashboard" element={<ProtectedRoute allowedRoles={['customer']}><CustomerDashboard /></ProtectedRoute>} />
         <Route path="/plant-doctor-dashboard" element={<ProtectedRoute allowedRoles={['plantdoctor']}><PlantDoctorDashboard /></ProtectedRoute>} />
         <Route path="/provider-dashboard" element={<ProtectedRoute allowedRoles={['gardener', 'nurseryvendor']}><ProviderDashboard /></ProtectedRoute>} />
+        <Route path="/admin" element={<ProtectedRoute allowedRoles={['admin']}><AdminDashboard /></ProtectedRoute>} />
       </Routes>
     </BrowserRouter>
   )

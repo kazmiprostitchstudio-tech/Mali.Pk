@@ -36,7 +36,7 @@ function issueTokens(res, user, rememberMe = true) {
 }
 
 export async function register(req, res) {
-  const { fullName, email, phone, password } = req.body;
+  const { fullName, email, phone, password, role } = req.body;
   if (
     typeof fullName !== 'string' || !fullName.trim() ||
     typeof email !== 'string' || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) ||
@@ -44,7 +44,12 @@ export async function register(req, res) {
   ) {
     throw new ApiError(400, 'Name, valid email and a password of at least 8 characters are required.');
   }
-  const user = await User.create({ fullName, email, phone, password, role: 'customer' });
+  const userRole = role || 'customer';
+  const validRoles = ['customer', 'gardener', 'plantdoctor', 'nurseryvendor', 'admin'];
+  if (!validRoles.includes(userRole)) {
+    throw new ApiError(400, `Invalid role. Must be one of: ${validRoles.join(', ')}`);
+  }
+  const user = await User.create({ fullName, email, phone, password, role: userRole });
   const accessToken = await issueTokens(res, user, req.body.rememberMe !== false);
   return apiResponse(res, 201, { user: publicUser(user), accessToken }, 'Account created.');
 }

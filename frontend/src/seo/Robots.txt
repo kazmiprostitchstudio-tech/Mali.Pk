@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /admin/
+Disallow: /dashboard/
+Disallow: /api/
+Disallow: /provider-application/
+Disallow: /application-status
+
+Sitemap: https://malipk.com/sitemap.xml

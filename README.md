@@ -1,29 +1,213 @@
-# Mali.pk Control Center
+# Mali.pk - Multi-Role Authentication Platform
 
-The repository contains the administrator interface at the repository root, the public React application in `frontend/`, and the Express/MongoDB API in `backend/`.
+Mali.pk is a comprehensive platform for Pakistan's gardening and plant care community,
+supporting 5 roles: Customer, Gardener, Nursery Vendor, Plant Doctor, and Admin.
 
-## Run locally
+---
 
-1. Copy `backend/.env.example` to `backend/.env` and configure MongoDB, distinct JWT secrets (at least 32 characters each), the owner admin email/password, Cloudinary, and SMTP as needed.
-2. Create the sole authorized administrator with `npm --prefix backend run seed`. The admin password is stored as a bcrypt hash by the user model; do not put credentials in source control or share them in chat.
-3. Start the API with `npm --prefix backend run dev`.
-4. In a separate terminal, install root dependencies if needed and run `npm run dev`. The Vite development server proxies `/api` to `http://localhost:5000`.
-5. To start the public storefront, run `npm --prefix frontend run dev`. Set `VITE_API_URL` in `frontend/.env` to the API's `/api/v1` URL when it is not same-origin.
+## Architecture
 
-The admin UI authenticates against the API, accepts only the email configured in `ADMIN_EMAIL`, and keeps access tokens in memory. Refresh tokens are HTTP-only cookies. Admin APIs also enforce the admin role on the server.
+### Dual API Layer
 
-## Uploads
+- **REST API**: `/api/v1/` - Existing Express.js routes preserved 100%
+- **GraphQL API**: `/graphql` - New NestJS gateway with full schema
 
-Provider applications, community posts, and product images use in-memory Multer uploads with file-size/type checks. Configure Cloudinary credentials in `backend/.env`; uploads return an explicit service-unavailable error until Cloudinary is configured.
+### Multi-Role Authentication
 
-## Checkout payments
+- JWT access tokens (15min) + HttpOnly refresh tokens (7 days)
+- Role-based routing after login
+- Provider application status tracking
 
-Cash on delivery is always available. Bank transfer, JazzCash, and Easypaisa appear at checkout only after their destination account name and number are configured in `backend/.env`. Customers submit a transfer reference; an administrator must verify it in the Payments section before it is marked paid. These wallet/bank methods are manual transfers, not automatic gateway settlement.
+### Media Pipeline
 
-Safepay hosted checkout is enabled only when `SAFEPAY_SECRET_KEY`, `SAFEPAY_API_KEY`, and `SAFEPAY_WEBHOOK_SECRET` are configured. Use `SAFEPAY_ENVIRONMENT=sandbox` while testing; switch to `production` only after Safepay approves the merchant account and live credentials are configured. Register `https://<your-api-host>/api/v1/payments/safepay/webhook` in the matching Safepay dashboard and subscribe to `payment.succeeded` and `payment.failed`. The API validates the webhook signature, merchant key, order, currency, and amount before updating payment status.
+- Multer for local file uploads
+- Cloudinary integration for optimized media
+- Automatic format detection and compression
 
-## Tests and builds
+---
 
-- Admin UI: `npm run build`
-- Public storefront: `npm --prefix frontend run build` and `npm --prefix frontend run lint`
-- API: `npm --prefix backend test`
+## Quick Start
+
+### Prerequisites
+
+- Node.js 20+
+- MongoDB 6+
+- Cloudinary account
+- `.env` file with required variables
+
+### Environment Variables
+
+Create `.env` in `backend/`:
+
+```
+PORT=5000
+MONGODB_URI=mongodb://localhost:27017/mali_pk
+JWT_SECRET=your-32-char-secret
+JWT_REFRESH_SECRET=your-different-32-char-secret
+COOKIE_SAME_SITE=strict
+CLOUDINARY_CLOUD_NAME=your_cloud_name
+CLOUDINARY_API_KEY=your_api_key
+CLOUDINARY_API_SECRET=your_api_secret
+CLIENT_URL=http://localhost:5173
+FRONTEND_URL=http://localhost:5173
+EXISTING_API_URL=http://localhost:5000
+```
+
+### Running the Application
+
+```bash
+# Start frontend
+cd frontend
+npm run dev
+
+# Start backend (Express + legacy routes)
+cd backend
+npm run dev
+
+# Start NestJS gateway
+cd backend/nestjs-gateway
+npm run start:dev
+```
+
+### Available Endpoints
+
+#### REST API (`/api/v1/`)
+
+- `POST /api/v1/users/register` - Register with role selection
+- `POST /api/v1/users/login` - Login (all roles)
+- `GET /api/v1/users/profile` - Protected profile
+- `POST /api/v1/providers` - Provider registration
+- `GET /api/v1/products` - Product listing
+- etc.
+
+#### GraphQL API (`/graphql`)
+
+```graphql
+query {
+  products(category: "plants", featured: true) {
+    _id name price image
+  }
+}
+
+mutation {
+  createProduct(input: {
+    name: "Rose Plant"
+    slug: "rose-plant"
+    description: "Fresh rose plant"
+    price: 500
+    category: "plants"
+  }) {
+    _id name price
+  }
+}
+```
+
+---
+
+## Role-Based Routing
+
+| Role | Post-Login Route |
+| ---- | ---------------- |
+| Customer | `/customer-dashboard` |
+| Gardener | `/provider-dashboard` |
+| Plant Doctor | `/plant-doctor-dashboard` |
+| Nursery Vendor | `/provider-dashboard` |
+| Admin | `/admin` |
+
+---
+
+## Key Features
+
+### 1. Multi-Role Authentication
+
+- Unified registration/login flow
+- Role selection during signup
+- Graceful handling of pending provider applications
+
+### 2. Media Upload Pipeline
+
+```bash
+# Upload image to Cloudinary
+POST /api/v1/upload
+  - FormData with 'image' file field
+  - Returns secure_url
+```
+
+### 3. DataLoader Integration
+
+- Batch loading for Products and Users
+- Prevents N+1 query problems in GraphQL
+- Cached per request
+
+### 4. Security Hardening
+
+- Helmet.js security headers
+- Rate limiting per IP
+- CORS configuration
+- XSS protection
+- Content Security Policy
+
+### 5. Technical SEO
+
+- Sitemap.xml generation
+- robots.txt configuration
+- JSON-LD structured data
+- Open Graph & Twitter Cards
+- Meta tag optimization
+
+---
+
+## CI/CD Pipeline
+
+GitHub Actions workflow at `.github/workflows/ci-cd.yml`:
+
+- Lint, test, and build all services
+- Deploy frontend to Vercel
+- Deploy backend and gateway services
+
+---
+
+## Project Structure
+
+```
+mali.pk/
+├── backend/                    # Express.js legacy API
+│   ├── controllers/
+│   ├── models/
+│   ├── routes/
+│   └── middlewares/
+├── frontend/                   # React + Vite
+│   ├── src/
+│   │   ├── pages/              # Page components
+│   │   ├── auth/               # Auth context & routes
+│   │   └── seo/                # SEO assets
+│   └── index.html
+├── backend/nestjs-gateway/     # New NestJS dual API layer
+│   ├── src/
+│   │   ├── auth/               # JWT + Passport strategies
+│   │   ├── users/              # User management
+│   │   ├── providers/          # Gardener/vendor/doctor modules
+│   │   ├── products/           # Product catalog
+│   │   ├── graphql/            # GraphQL schema & resolvers
+│   │   └── common/             # Cloudinary, DataLoader, Security
+│   └── package.json
+└── .github/
+    └── workflows/
+        └── ci-cd.yml
+```
+
+---
+
+## Contributing
+
+1. Fork the repository
+2. Create a feature branch
+3. Follow the coding standards
+4. Run `npm run lint` and `npm test`
+5. Submit a Pull Request
+
+---
+
+## License
+
+MIT

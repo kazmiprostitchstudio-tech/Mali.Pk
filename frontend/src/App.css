@@ -8,11 +8,13 @@
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   scroll-behavior: smooth;
-  --green: #174c36;
-  --deep-green: #123d2b;
-  --sage: #789477;
-  --cream: #f8f7f0;
-  --muted: #68766c;
+  --green: #0E4D2E;
+  --deep-green: #0E4D2E;
+  --bright-green: #10B981;
+  --sage: #145A32;
+  --cream: #FFFFFF;
+  --slate: #0F172A;
+  --muted: #64748B;
 }
 
 * {

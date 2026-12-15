@@ -16,7 +16,6 @@ import { useAuth } from '../context/authContext'
 function Login() {
   const navigate = useNavigate()
   const { signIn, signOut } = useAuth()
-  const [role, setRole] = useState('Customer')
   const [showPassword, setShowPassword] = useState(false)
   const [rememberMe, setRememberMe] = useState(false)
   const [email, setEmail] = useState('')
@@ -24,26 +23,37 @@ function Login() {
   const [message, setMessage] = useState('')
   const [submitting, setSubmitting] = useState(false)
 
+  const roleToDestination = {
+    customer: '/customer-dashboard',
+    plantdoctor: '/plant-doctor-dashboard',
+    gardener: '/provider-dashboard',
+    nurseryvendor: '/provider-dashboard',
+    admin: '/'
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault()
     setMessage('')
     setSubmitting(true)
     try {
       const user = await signIn({ email, password, rememberMe })
-      const selectedRole = {
-        Customer: 'customer',
-        'Plant Doctor': 'plantdoctor',
-        Gardener: 'gardener',
-        'Nursery Vendor': 'nurseryvendor'
-      }[role]
-      if (user.role !== selectedRole) {
+
+      // Handle pending provider applications
+      if (user.role !== 'customer' && user.role !== 'admin') {
+        if (!user.provider || user.provider.applicationStatus !== 'approved') {
+          // Route to application status with clear feedback
+          const ref = user.provider?.application?.reference || null;
+          navigate(`/application-status${ref ? `?reference=${ref}` : ''}`, { replace: true });
+          return;
+        }
+      }
+
+      const destination = roleToDestination[user.role] || '/login';
+      if (!destination) {
         await signOut()
-        setMessage(`This account belongs to the ${user.role} role. Select the matching account type.`)
+        setMessage(`This account belongs to an unknown role: ${user.role}. Please contact support.`)
         return
       }
-      const destination = user.role === 'customer'
-        ? '/customer-dashboard'
-        : user.role === 'plantdoctor' ? '/plant-doctor-dashboard' : '/provider-dashboard'
       navigate(destination, { replace: true })
     } catch (error) {
       setMessage(error.message)
@@ -104,8 +114,8 @@ function Login() {
                 <button
                   type="button"
                   key={item}
-                  className={role === item ? 'auth-role active' : 'auth-role'}
-                  onClick={() => setRole(item)}
+                  className="auth-role"
+                  onClick={() => {/* Select role for display, actual role determined by account */}}
                 >
                   {item}
                 </button>

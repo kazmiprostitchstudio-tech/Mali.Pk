@@ -1,0 +1,92 @@
+type Query {
+  products(category: String, featured: Boolean): [Product!]!
+  product(id: ID!): Product
+  users: [User!]!
+  providers(category: String): [Provider!]!
+}
+
+type Mutation {
+  register(input: RegisterInput!): AuthPayload!
+  login(input: LoginInput!): AuthPayload!
+  createProduct(input: CreateProductInput!): Product!
+  updateProduct(id: ID!, input: UpdateProductInput!): Product!
+  toggleFeatured(id: ID!): Product!
+  addToWishlist(productId: ID!): Boolean!
+  removeFromWishlist(productId: ID!): Boolean!
+}
+
+input RegisterInput {
+  fullName: String!
+  email: String!
+  password: String!
+  role: String!
+  phone: String
+}
+
+input LoginInput {
+  email: String!
+  password: String!
+}
+
+input CreateProductInput {
+  name: String!
+  slug: String!
+  description: String!
+  price: Float!
+  category: String!
+}
+
+input UpdateProductInput {
+  name: String
+  description: String
+  price: Float
+  category: String
+  isFeatured: Boolean
+}
+
+type AuthPayload {
+  accessToken: String!
+  refreshToken: String!
+  user: User!
+}
+
+type User {
+  _id: ID!
+  fullName: String!
+  email: String!
+  role: String!
+  isActive: Boolean!
+  city: String
+  phone: String
+  provider: Provider
+  wishlist: [String]
+  settings: Settings
+  authVersion: Int!
+}
+
+type Provider {
+  city: String
+  experience: String
+  qualification: String
+  specialization: String
+  description: String
+  profilePhoto: String
+  available: Boolean!
+  applicationStatus: String!
+}
+
+type Settings {
+  emailNotifications: Boolean!
+  orderUpdates: Boolean!
+  bookingUpdates: Boolean!
+  consultationUpdates: Boolean!
+}
+
+type Subscription {
+  newProduct: Product!
+}
+
+schema @quota(complexity: 20) {
+  query: Query
+  mutation: Mutation
+}

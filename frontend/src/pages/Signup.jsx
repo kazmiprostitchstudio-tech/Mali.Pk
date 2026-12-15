@@ -38,6 +38,8 @@ function Signup() {
     })
   }
 
+  const [selectedRole, setSelectedRole] = useState('customer')
+
   const handleSubmit = async (e) => {
     e.preventDefault()
     setMessage('')
@@ -63,9 +65,18 @@ function Signup() {
         fullName: formData.fullName,
         email: formData.email,
         phone: formData.phone,
-        password: formData.password
+        password: formData.password,
+        role: selectedRole
       })
-      navigate('/customer-dashboard', { replace: true })
+      // Route based on selected role
+      const roleMap = {
+        customer: '/customer-dashboard',
+        gardener: '/provider-dashboard',
+        plantdoctor: '/plant-doctor-dashboard',
+        nurseryvendor: '/provider-dashboard',
+        admin: '/'
+      }
+      navigate(roleMap[selectedRole] || '/customer-dashboard', { replace: true })
     } catch (error) {
       setMessage(error.message)
     } finally {
@@ -116,6 +127,31 @@ function Signup() {
             <span className="auth-eyebrow">CUSTOMER REGISTRATION</span>
             <h2>Create account</h2>
             <p>Fill in your details to get started with Mali.pk.</p>
+          </div>
+
+          <div className="auth-role-selection" style={{ marginBottom: '20px', textAlign: 'left' }}>
+            <span style={{ marginRight: '10px', fontWeight: '500' }}>Role:</span>
+            <div style={{ display: 'inline-flex', gap: '10px' }}>
+              {['customer', 'gardener', 'plantdoctor', 'nurseryvendor'].map((r) => (
+                <button
+                  key={r}
+                  type="button"
+                  style={{
+                    padding: '6px 12px',
+                    border: `1px solid ${selectedRole === r ? '#2563eb' : '#ddd'}`,
+                    borderRadius: '4px',
+                    background: selectedRole === r ? '#2563eb' : 'white',
+                    color: selectedRole === r ? 'white' : '#333',
+                    fontSize: '12px',
+                    cursor: 'pointer',
+                    transition: 'all 0.2s'
+                  }}
+                  onClick={() => setSelectedRole(r)}
+                >
+                  {r.charAt(0).toUpperCase() + r.slice(1)}
+                </button>
+              ))}
+            </div>
           </div>
 
           <form onSubmit={handleSubmit} className="auth-form">
