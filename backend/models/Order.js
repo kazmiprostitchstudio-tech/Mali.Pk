@@ -1,5 +1,12 @@
 import mongoose from 'mongoose';
 
+const guestInfoSchema = new mongoose.Schema({
+  fullName: { type: String, required: true, trim: true, maxlength: 120 },
+  phone: { type: String, required: true, trim: true, maxlength: 30 },
+  city: { type: String, required: true, trim: true, maxlength: 120 },
+  address: { type: String, required: true, trim: true, maxlength: 950 }
+}, { _id: false });
+
 const orderItemSchema = new mongoose.Schema({
   product: { type: mongoose.Schema.Types.ObjectId, ref: 'Product', required: true },
   vendor: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
@@ -9,9 +16,21 @@ const orderItemSchema = new mongoose.Schema({
 }, { _id: false });
 
 const orderSchema = new mongoose.Schema({
-  customer: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true, index: true },
+  customer: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'User',
+    default: null,
+    required() { return !this.guestInfo; },
+    index: true
+  },
+  guestInfo: {
+    type: guestInfoSchema,
+    required() { return !this.customer; }
+  },
   items: { type: [orderItemSchema], validate: [(items) => items.length > 0, 'Order must contain items'] },
   shippingAddress: { type: String, required: true, trim: true, maxlength: 1000 },
+  subtotal: { type: Number, min: 0 },
+  deliveryFee: { type: Number, min: 0, default: 0 },
   total: { type: Number, required: true, min: 0 },
   paymentMethod: {
     type: String,

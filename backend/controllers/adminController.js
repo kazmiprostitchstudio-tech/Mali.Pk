@@ -100,7 +100,7 @@ export async function listUsers(req, res) {
 export async function listPayments(_req, res) {
   const items = await Payment.find()
     .populate('customer', 'fullName email')
-    .populate('order', 'items total status createdAt')
+    .populate('order', 'items total status createdAt guestInfo')
     .sort({ createdAt: -1 })
     .limit(200);
   return apiResponse(res, 200, { items });
@@ -130,12 +130,14 @@ export async function reviewPayment(req, res) {
   payment.verifiedAt = req.body.status === 'pending' ? null : new Date();
   await payment.save();
   await Order.updateOne({ _id: payment.order }, { $set: { paymentStatus: payment.status } });
-  await createNotification(req, {
-    recipient: payment.customer,
-    title: 'Payment status updated',
-    message: `Your ${payment.method} payment was marked ${payment.status}.`,
-    type: 'order'
-  });
+  if (payment.customer) {
+    await createNotification(req, {
+      recipient: payment.customer,
+      title: 'Payment status updated',
+      message: `Your ${payment.method} payment was marked ${payment.status}.`,
+      type: 'order'
+    });
+  }
   return apiResponse(res, 200, { payment }, 'Payment review saved.');
 }
 

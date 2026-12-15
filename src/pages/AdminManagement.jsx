@@ -406,7 +406,7 @@ function renderCells(section, item, actions) {
   if (section === 'orders') {
     return <>
       <td><strong className="primary-cell">#{String(item._id).slice(-8).toUpperCase()}</strong><span className="secondary-cell">{titleCase(item.paymentMethod || 'cash-on-delivery')}</span></td>
-      <td>{item.customer?.fullName || 'Unknown customer'}<span className="secondary-cell">{item.customer?.email || ''}</span></td>
+      <td>{item.customer?.fullName || item.guestInfo?.fullName || 'Unknown customer'}<span className="secondary-cell">{item.customer?.email || item.guestInfo?.phone || item.guestInfo?.city || ''}</span></td>
       <td>{item.items?.map((entry) => `${entry.name} × ${entry.quantity}`).join(', ') || '—'}</td>
       <td><strong>{moneyLabel(item.total)}</strong></td>
       <td>{dateLabel(item.createdAt)}</td>
@@ -435,7 +435,7 @@ function renderCells(section, item, actions) {
     const canReopen = item.status === 'failed' && ['bank-transfer', 'jazzcash', 'easypaisa'].includes(item.method);
     return <>
       <td><strong className="primary-cell">#{String(item.order?._id || '').slice(-8).toUpperCase()}</strong><span className="secondary-cell">{dateLabel(item.createdAt)}</span></td>
-      <td>{item.customer?.fullName || 'Unknown customer'}<span className="secondary-cell">{item.customer?.email || ''}</span></td>
+      <td>{item.customer?.fullName || item.order?.guestInfo?.fullName || 'Unknown customer'}<span className="secondary-cell">{item.customer?.email || item.order?.guestInfo?.phone || item.order?.guestInfo?.city || ''}</span></td>
       <td><StatusBadge value={item.method} /></td>
       <td><strong>{moneyLabel(item.amount)}</strong></td>
       <td>{item.paymentReference || '—'}</td>

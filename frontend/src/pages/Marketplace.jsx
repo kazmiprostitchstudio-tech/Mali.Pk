@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { FiShoppingBag, FiTrash2 } from 'react-icons/fi'
 import { api, jsonBody } from '../lib/api'
 import { useAuth } from '../context/authContext'
+import GuestCheckoutModal from '../components/GuestCheckoutModal'
 import '../App.css'
 
 const CART_KEY = 'malli.cart'
@@ -23,6 +24,7 @@ function Marketplace() {
   const { user, loading: authLoading } = useAuth()
   const [products, setProducts] = useState([])
   const [paymentMethods, setPaymentMethods] = useState([])
+  const [paymentMethodsLoading, setPaymentMethodsLoading] = useState(true)
   const [paymentMethod, setPaymentMethod] = useState('cash-on-delivery')
   const [transferPayment, setTransferPayment] = useState(null)
   const [paymentReference, setPaymentReference] = useState('')
@@ -34,6 +36,7 @@ function Marketplace() {
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
   const [savedProducts, setSavedProducts] = useState(new Set())
+  const [showGuestCheckout, setShowGuestCheckout] = useState(false)
 
   useEffect(() => {
     let active = true
@@ -70,6 +73,7 @@ function Marketplace() {
         setPaymentMethods(result.methods || [])
       })
       .catch((requestError) => { if (active) setError(requestError.message) })
+      .finally(() => { if (active) setPaymentMethodsLoading(false) })
     return () => { active = false }
   }, [])
 
@@ -136,7 +140,9 @@ function Marketplace() {
     product: products.find((product) => product._id === entry.productId)
   })).filter((entry) => entry.product), [cart, products])
 
-  const total = cartItems.reduce((sum, item) => sum + item.product.price * item.quantity, 0)
+  const subtotal = cartItems.reduce((sum, item) => sum + item.product.price * item.quantity, 0)
+  const deliveryFee = subtotal >= 2000 || subtotal === 0 ? 0 : 200
+  const total = subtotal + deliveryFee
 
   const addToCart = (productId) => {
     setNotice('')
@@ -255,6 +261,20 @@ function Marketplace() {
 
   return (
     <main className="marketplace-page">
+      {showGuestCheckout && (
+        <GuestCheckoutModal
+          cart={cartItems.map(({ productId, quantity, product }) => ({
+            ...product,
+            _id: productId,
+            qty: quantity
+          }))}
+          paymentMethods={paymentMethods}
+          paymentMethodsLoading={paymentMethodsLoading}
+          onRemoveItem={(productId) => setCart((items) => items.filter((item) => item.productId !== productId))}
+          onClearCart={() => setCart([])}
+          onClose={() => setShowGuestCheckout(false)}
+        />
+      )}
       <header className="marketplace-heading">
         <span className="section-tag">MALI.PK MARKETPLACE</span>
         <h1>Plants and garden essentials from local nurseries.</h1>
@@ -315,6 +335,15 @@ function Marketplace() {
           </div>
         ))}
         {cartItems.length > 0 && (
+          <button
+            type="button"
+            className="marketplace-guest-checkout"
+            onClick={() => setShowGuestCheckout(true)}
+          >
+            Checkout as guest
+          </button>
+        )}
+        {cartItems.length > 0 && (
           <form onSubmit={placeOrder}>
             <label htmlFor="shipping-address">Delivery address</label>
             <textarea id="shipping-address" value={address} onChange={(event) => setAddress(event.target.value)} required maxLength={1000} />
@@ -332,7 +361,7 @@ function Marketplace() {
                 </label>
               ))}
             </fieldset>
-            <p>Total: <strong>Rs. {total.toLocaleString('en-PK')}</strong> · {paymentMethods.find((method) => method.id === paymentMethod)?.label || 'Loading payment options…'}</p>
+            <p>Subtotal: <strong>Rs. {subtotal.toLocaleString('en-PK')}</strong> · Delivery: {deliveryFee ? `Rs. ${deliveryFee}` : 'FREE'} · Total: <strong>Rs. {total.toLocaleString('en-PK')}</strong> · {paymentMethods.find((method) => method.id === paymentMethod)?.label || 'Loading payment options…'}</p>
             <button type="submit" disabled={submitting}>{submitting ? 'Placing order…' : user ? 'Place order' : 'Sign in to place order'}</button>
           </form>
         )}

@@ -118,9 +118,19 @@ function ProviderDashboard() {
             {orders.map((order) => {
               const vendorItems = order.items.filter((item) => String(item.vendor) === user.id || String(item.vendor?._id) === user.id)
               const nextStatus = { pending: 'confirmed', confirmed: 'processing', processing: 'shipped', shipped: 'delivered' }[order.status]
+              const customerName = order.customer?.fullName || order.guestInfo?.fullName || 'Customer'
               return (
                 <article className="provider-dashboard-row" key={order._id}>
-                  <div><strong>Order {order._id.slice(-8)}</strong><p>{vendorItems.map((item) => `${item.name} × ${item.quantity}`).join(', ')} · {order.customer?.fullName}</p><Link to={`/messages/${order.customer?._id}`}>Message customer</Link><small>{order.status}</small></div>
+                  <div>
+                    <strong>Order {order._id.slice(-8)}</strong>
+                    <p>{vendorItems.map((item) => `${item.name} × ${item.quantity}`).join(', ')} · {customerName}</p>
+                    {order.customer?._id ? (
+                      <Link to={`/messages/${order.customer._id}`}>Message customer</Link>
+                    ) : order.guestInfo ? (
+                      <small>{order.guestInfo.phone} · {order.guestInfo.address}, {order.guestInfo.city}</small>
+                    ) : null}
+                    <small>{order.status}</small>
+                  </div>
                   {nextStatus && <button type="button" onClick={() => updateOrder(order, nextStatus)}>Mark {nextStatus}</button>}
                 </article>
               )

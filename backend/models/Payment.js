@@ -2,7 +2,7 @@ import mongoose from 'mongoose';
 
 const paymentSchema = new mongoose.Schema({
   order: { type: mongoose.Schema.Types.ObjectId, ref: 'Order', required: true, unique: true, index: true },
-  customer: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true, index: true },
+  customer: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null, index: true },
   method: {
     type: String,
     enum: ['cash-on-delivery', 'bank-transfer', 'jazzcash', 'easypaisa', 'safepay'],
