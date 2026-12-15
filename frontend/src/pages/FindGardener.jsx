@@ -12,8 +12,11 @@ import {
 } from 'react-icons/fi'
 import '../App.css'
 import { api } from '../lib/api'
+import HireMaliModal from '../components/HireMaliModal'
 
 function FindGardener() {
+  const [selectedGardener, setSelectedGardener] = useState(null)
+  const [bookingNotice, setBookingNotice] = useState('')
   const [gardeners, setGardeners] = useState([])
   const [searchText, setSearchText] = useState('')
   const [city, setCity] = useState('')
@@ -43,6 +46,15 @@ function FindGardener() {
 
   return (
     <div className="site-wrapper">
+      {bookingNotice && <p className="mali-booking-notice" role="status">{bookingNotice}</p>}
+      <HireMaliModal
+        gardener={selectedGardener}
+        onClose={() => setSelectedGardener(null)}
+        onSuccess={() => {
+          setSelectedGardener(null)
+          setBookingNotice('Your booking request was sent. You can follow updates from your customer dashboard.')
+        }}
+      />
 
       <section className="gardener-hero">
         <div className="container">
@@ -131,9 +143,12 @@ function FindGardener() {
 
                   <div className="gardener-card-footer">
                     <strong>Contact for pricing</strong>
-                    <Link to={`/request-service?type=gardener&providerId=${gardener._id}`}>
+                    <button type="button" onClick={() => {
+                      setBookingNotice('')
+                      setSelectedGardener(gardener)
+                    }}>
                       Book Now <FiArrowRight />
-                    </Link>
+                    </button>
                     <Link to={`/messages/${gardener._id}`}>Message</Link>
                   </div>
                 </div>
