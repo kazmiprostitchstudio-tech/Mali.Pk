@@ -2,6 +2,7 @@ import bcrypt from 'bcryptjs';
 import mongoose from 'mongoose';
 
 const providerSchema = new mongoose.Schema({
+  whatsappNumber: { type: String, trim: true, default: '', maxlength: 30 },
   city: { type: String, trim: true, default: '' },
   experience: { type: String, trim: true, default: '' },
   qualification: { type: String, trim: true, default: '' },
@@ -27,6 +28,7 @@ const userSchema = new mongoose.Schema({
   fullName: { type: String, required: true, trim: true, maxlength: 120 },
   email: { type: String, required: true, unique: true, lowercase: true, trim: true },
   phone: { type: String, trim: true, default: '', maxlength: 30 },
+  whatsappNumber: { type: String, trim: true, default: '', maxlength: 30 },
   city: { type: String, trim: true, default: '', maxlength: 120 },
   password: { type: String, required: true, minlength: 8, select: false },
   role: {

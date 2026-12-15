@@ -70,6 +70,16 @@ function Signup() {
       })
       // Route based on selected role
       const roleMap = {
+  // Add WhatsApp redirect for providers if available
+  gardener: '/provider-dashboard?tab=whatsapp',
+  plantdoctor: '/plant-doctor-dashboard?tab=whatsapp',
+  nurseryvendor: '/provider-dashboard?tab=whatsapp',
+
+  // Add WhatsApp redirect for providers if available
+  gardener: '/provider-dashboard?tab=whatsapp',
+  plantdoctor: '/plant-doctor-dashboard?tab=whatsapp',
+  nurseryvendor: '/provider-dashboard?tab=whatsapp',
+
         customer: '/customer-dashboard',
         gardener: '/provider-dashboard',
         plantdoctor: '/plant-doctor-dashboard',
