@@ -181,7 +181,7 @@ function Login() {
           </p>
 
           <p className="auth-admin-link">
-            Administrator? <a href="https://control.mali.pk/login">Go to Admin Login</a>
+            Administrator? <Link to="/admin/login">Go to Admin Login</Link>
           </p>
 
           <p className="auth-security-note">
