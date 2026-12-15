@@ -7,6 +7,7 @@ import Login from './pages/Login';
 import Dashboard from './pages/Dashboard';
 import AdminManagement from './pages/AdminManagement';
 import ResetPassword from './pages/ResetPassword';
+import VerificationCenter from './pages/VerificationCenter';
 
 import Sidebar from './components/layout/Sidebar';
 import Topbar from './components/layout/Topbar';
@@ -68,6 +69,7 @@ function App() {
         }
       >
         <Route path="/dashboard" element={<Dashboard />} />
+        <Route path="/verification-center" element={<VerificationCenter />} />
 
         <Route path="/manage/:section" element={<AdminManagement />} />
         <Route path="/customers" element={<Navigate to="/manage/users?role=customer" replace />} />

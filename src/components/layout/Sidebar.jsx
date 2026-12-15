@@ -25,6 +25,7 @@ const menuItems = [
   { name: 'Nursery vendors', path: '/manage/users?role=nurseryvendor', icon: <FiShoppingBag /> },
   { name: 'Plant doctors', path: '/manage/users?role=plantdoctor', icon: <FiActivity /> },
   { name: 'Applications', path: '/manage/applications', icon: <FiFileText /> },
+  { name: 'Verification Center', path: '/verification-center', icon: <FiShield /> },
   { name: 'Products', path: '/manage/products', icon: <FiPackage /> },
   { name: 'Orders', path: '/manage/orders', icon: <FiShoppingBag /> },
   { name: 'Payments', path: '/manage/payments', icon: <FiCreditCard /> },
