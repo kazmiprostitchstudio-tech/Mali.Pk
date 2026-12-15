@@ -1,38 +1,45 @@
 .mali-home-wrapper {
   min-height: 100vh;
-  background: #f7faf8;
-  color: #173c2c;
+  background: #f5f8f6;
+  color: #12261c;
+  font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
 .mali-container {
-  width: min(1200px, calc(100% - 40px));
+  width: 100%;
+  max-width: 1360px;
   margin: 0 auto;
+  padding-right: 16px;
+  padding-left: 16px;
 }
 
 .mali-top-navbar {
   position: sticky;
   top: 0;
   z-index: 50;
-  background: #fff;
-  box-shadow: 0 5px 22px rgba(11, 61, 43, .08);
+  background: #0e4d2e;
+  color: #fff;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, .12);
 }
 
 .mali-nav-inner {
-  display: grid;
-  grid-template-columns: auto minmax(200px, 1fr) auto;
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: clamp(16px, 3vw, 34px);
-  min-height: 78px;
+  justify-content: space-between;
+  gap: 12px 14px;
+  padding-top: 12px;
+  padding-bottom: 12px;
 }
 
 .mali-brand-logo {
   display: inline-flex;
   align-items: center;
-  gap: 9px;
-  color: #075d3e;
-  font-size: 1.55rem;
+  gap: 8px;
+  color: #fff;
+  font-size: 1.45rem;
   font-weight: 800;
-  letter-spacing: -.04em;
+  text-decoration: none;
   white-space: nowrap;
 }
 
@@ -41,62 +48,73 @@
   width: 38px;
   height: 38px;
   place-items: center;
-  border-radius: 12px;
-  background: #e8f4ec;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .13);
   font-size: 1.25rem;
 }
 
 .mali-search-bar {
+  order: 3;
   display: flex;
+  flex: 1 1 100%;
   align-items: center;
-  gap: 10px;
-  min-width: 0;
-  padding: 0 15px;
-  border: 1px solid #dce8df;
-  border-radius: 12px;
-  background: #f8fbf8;
+  gap: 8px;
+  min-width: 220px;
+  max-width: 580px;
+  padding: 8px 16px;
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background: #fff;
   color: #42725a;
 }
 
+.mali-search-bar:focus-within {
+  border-color: #86c9a1;
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, .18);
+}
+
 .mali-search-icon {
-  font-size: 1.45rem;
+  flex: 0 0 auto;
+  font-size: 1.35rem;
 }
 
 .mali-search-bar input {
   width: 100%;
   min-width: 0;
-  height: 44px;
   border: 0;
   outline: 0;
   background: transparent;
-  color: #173c2c;
+  color: #163023;
   font: inherit;
+  font-size: .95rem;
 }
 
-.mali-search-bar:focus-within {
-  border-color: #07804f;
-  box-shadow: 0 0 0 3px rgba(7, 128, 79, .12);
+.mali-search-bar input::placeholder {
+  color: #73877b;
+  opacity: 1;
 }
 
 .mali-nav-actions {
+  order: 2;
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
 }
 
 .mali-icon-btn,
 .mali-login-link,
-.mali-account-link,
-.mali-doctor-pill {
+.mali-account-link {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  min-height: 42px;
-  padding: 0 13px;
-  border: 1px solid transparent;
+  gap: 7px;
+  min-height: 40px;
+  padding: 0 10px;
+  border: 0;
   border-radius: 10px;
-  color: #075d3e;
+  background: rgba(255, 255, 255, .12);
+  color: #fff;
+  cursor: pointer;
   font: inherit;
   font-size: .88rem;
   font-weight: 700;
@@ -106,132 +124,143 @@
 
 .mali-icon-btn {
   position: relative;
-  border-color: #e1ebe4;
-  background: #fff;
-  cursor: pointer;
-}
-
-.mali-cart-icon {
-  width: 44px;
+  width: 40px;
   padding: 0;
+  border-radius: 50%;
   font-size: 1.1rem;
 }
 
-.mali-badge-count {
-  position: absolute;
-  top: -7px;
-  right: -7px;
-  display: grid;
-  min-width: 20px;
-  height: 20px;
-  place-items: center;
-  padding: 0 5px;
-  border: 2px solid #fff;
-  border-radius: 99px;
-  background: #e9a23b;
-  color: #fff;
-  font-size: .68rem;
+.mali-icon-btn:hover,
+.mali-login-link:hover,
+.mali-account-link:hover {
+  background: rgba(255, 255, 255, .22);
 }
 
 .mali-account-link {
-  max-width: 170px;
+  max-width: 180px;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.mali-login-link:hover,
-.mali-account-link:hover,
-.mali-icon-btn:hover {
-  background: #eff7f1;
+.mali-badge-count {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  display: grid;
+  min-width: 19px;
+  height: 19px;
+  place-items: center;
+  padding: 1px 5px;
+  border: 2px solid #0e4d2e;
+  border-radius: 999px;
+  background: #22c55e;
+  color: #062b18;
+  font-size: .68rem;
+  font-weight: 800;
 }
 
-.mali-join-btn,
+.mali-join-btn {
+  width: auto;
+  padding: 0 12px;
+  border-radius: 999px;
+}
+
 .mali-doctor-pill {
-  background: #075d3e;
-  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 9px 16px;
+  border-radius: 999px;
+  background: #e8f8f0;
+  color: #0e4d2e;
+  font-size: .88rem;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
 }
 
-.mali-join-btn:hover,
 .mali-doctor-pill:hover {
-  background: #064a32;
+  background: #d3f0df;
 }
 
 .mali-promo-strip {
-  background: #064d35;
-  color: #eff8f1;
-  font-size: .79rem;
+  padding: 6px 0;
+  background: #14633c;
+  color: #fff;
+  font-size: .82rem;
+  text-align: center;
 }
 
 .mali-promo-inner {
   display: flex;
-  min-height: 36px;
-  align-items: center;
+  flex-wrap: wrap;
   justify-content: center;
-  gap: 15px;
-  text-align: center;
-}
-
-.mali-promo-divider {
-  color: #82b49a;
+  gap: 5px 18px;
 }
 
 .mali-main-content {
-  display: grid;
-  gap: clamp(36px, 6vw, 66px);
-  padding-top: clamp(34px, 5vw, 62px);
-  padding-bottom: 70px;
+  padding-top: 24px;
+  padding-bottom: 48px;
 }
 
 .mali-section {
   min-width: 0;
+  margin-bottom: 34px;
 }
 
 .mali-section-header {
   display: flex;
-  align-items: end;
+  flex-wrap: wrap;
+  align-items: center;
   justify-content: space-between;
-  gap: 20px;
-  margin-bottom: 23px;
+  gap: 12px;
+  margin-bottom: 16px;
 }
 
 .mali-section-header h1,
 .mali-section-header h2 {
   margin: 0;
-  color: #123d2b;
-  font-size: clamp(1.45rem, 3vw, 2rem);
-  line-height: 1.2;
+  color: #122f20;
+  font-size: clamp(1.25rem, 3vw, 1.8rem);
+  font-weight: 800;
+  line-height: 1.25;
 }
 
 .mali-eyebrow {
-  margin: 0 0 8px;
-  color: #478365;
-  font-size: .72rem;
+  margin: 0 0 7px;
+  color: #357854;
+  font-size: .7rem;
   font-weight: 800;
-  letter-spacing: .13em;
+  letter-spacing: .12em;
 }
 
 .mali-see-all {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  color: #087147;
-  font-size: .88rem;
+  gap: 6px;
+  color: #0e4d2e;
+  font-size: .92rem;
   font-weight: 700;
+  text-decoration: none;
   white-space: nowrap;
 }
 
-.mali-see-all:hover {
-  color: #043f2b;
+.mali-see-all:hover,
+.mali-maps-link:hover {
+  color: #16834b;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .mali-loading-row,
 .mali-empty-card,
 .mali-error-card {
-  padding: 21px;
-  border: 1px solid #dce9df;
-  border-radius: 14px;
+  padding: 16px;
+  border: 1px solid #e2ece6;
+  border-radius: 12px;
   background: #fff;
-  color: #5b7465;
+  color: #52685d;
 }
 
 .mali-error-card {
@@ -241,38 +270,45 @@
 }
 
 .mali-gardeners-strip {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
-  gap: 17px;
+  display: flex;
+  gap: 16px;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  padding: 4px 2px 12px;
+  scrollbar-color: #9ac9aa #e8f1eb;
+  scrollbar-width: thin;
 }
 
 .mali-gardener-avatar-card {
   display: flex;
-  min-width: 0;
+  flex: 0 0 132px;
   flex-direction: column;
   align-items: center;
-  padding: 20px 14px 16px;
-  border: 1px solid #e1ebe3;
-  border-radius: 16px;
+  min-width: 112px;
+  padding: 10px;
+  border: 1px solid #e2ece6;
+  border-radius: 14px;
   background: #fff;
   text-align: center;
-  box-shadow: 0 7px 22px rgba(10, 62, 42, .04);
 }
 
 .mali-avatar-ring {
   position: relative;
-  width: 92px;
-  height: 92px;
-  margin-bottom: 16px;
+  width: 82px;
+  height: 82px;
+  margin-bottom: 12px;
+  padding: 2px;
+  border: 3px solid #16a34a;
+  border-radius: 50%;
+  background: #fff;
 }
 
 .mali-avatar-ring img {
   width: 100%;
   height: 100%;
-  border: 3px solid #d7eddd;
   border-radius: 50%;
+  background: #e5efe9;
   object-fit: cover;
-  background: #edf5ef;
 }
 
 .mali-100-verified {
@@ -280,217 +316,259 @@
   bottom: -7px;
   left: 50%;
   transform: translateX(-50%);
-  padding: 4px 8px;
-  border-radius: 99px;
-  background: #e4f4e9;
-  color: #17653a;
-  font-size: .61rem;
-  font-weight: 800;
+  padding: 3px 7px;
+  border-radius: 999px;
+  background: #15803d;
+  color: #fff;
+  font-size: .62rem;
+  font-weight: 700;
   white-space: nowrap;
 }
 
 .mali-gardener-name {
-  margin: 2px 0 5px;
+  margin: 3px 0 5px;
   color: #173c2c;
-  font-size: .98rem;
+  font-size: .86rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
 }
 
 .mali-gardener-detail {
-  min-height: 36px;
-  margin: 0 0 13px;
-  color: #6a7e70;
-  font-size: .78rem;
-  line-height: 1.45;
+  min-height: 34px;
+  margin: 0 0 9px;
+  color: #617468;
+  font-size: .75rem;
+  line-height: 1.4;
 }
 
 .mali-hire-btn,
-.mali-cart-btn {
-  width: 100%;
-  min-height: 40px;
+.mali-cart-btn,
+.mali-primary-btn {
   border: 0;
-  border-radius: 9px;
-  background: #087147;
+  border-radius: 8px;
+  background: #0e4d2e;
   color: #fff;
   cursor: pointer;
   font: inherit;
-  font-size: .83rem;
-  font-weight: 750;
-  transition: background .15s ease, transform .15s ease;
+  font-weight: 700;
+  transition: background-color .15s ease, transform .15s ease;
+}
+
+.mali-hire-btn {
+  width: 100%;
+  min-height: 36px;
+  padding: 6px 12px;
+  font-size: .78rem;
+}
+
+.mali-cart-btn,
+.mali-primary-btn {
+  padding: 9px 14px;
 }
 
 .mali-hire-btn:hover,
-.mali-cart-btn:hover:not(:disabled) {
+.mali-cart-btn:hover:not(:disabled),
+.mali-primary-btn:hover:not(:disabled) {
   transform: translateY(-1px);
-  background: #064d35;
+  background: #14633c;
 }
 
-.mali-nurseries-grid,
-.mali-products-grid {
+.mali-cart-btn:disabled,
+.mali-primary-btn:disabled {
+  background: #9caca2;
+  cursor: not-allowed;
+}
+
+.mali-primary-btn.full-width {
+  width: 100%;
+}
+
+.mali-nurseries-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 19px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr));
+  gap: 18px;
 }
 
-.mali-nursery-card,
-.mali-product-card {
+.mali-nursery-card {
   min-width: 0;
   overflow: hidden;
-  border: 1px solid #e0e9e1;
-  border-radius: 15px;
+  border: 1px solid #e2ece6;
+  border-radius: 14px;
   background: #fff;
-  box-shadow: 0 7px 22px rgba(10, 62, 42, .04);
+  box-shadow: 0 2px 10px rgba(14, 77, 46, .05);
 }
 
-.mali-nursery-cover,
-.mali-product-img-wrap {
+.mali-nursery-cover {
   position: relative;
-  height: 185px;
-  overflow: hidden;
-  background: #eaf3ec;
+  height: 145px;
+  background: #e5efe9;
 }
 
-.mali-nursery-cover img,
-.mali-product-img-wrap img {
+.mali-nursery-cover img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform .25s ease;
-}
-
-.mali-nursery-card:hover .mali-nursery-cover img,
-.mali-product-card:hover .mali-product-img-wrap img {
-  transform: scale(1.035);
 }
 
 .mali-approved-badge {
   position: absolute;
-  top: 12px;
-  left: 12px;
-  padding: 6px 9px;
-  border-radius: 99px;
-  background: #e4f4e9;
-  color: #17653a;
-  font-size: .68rem;
-  font-weight: 800;
+  right: 8px;
+  bottom: 8px;
+  padding: 4px 9px;
+  border-radius: 6px;
+  background: rgba(15, 23, 42, .82);
+  color: #d9f4e3;
+  font-size: .72rem;
+  font-weight: 700;
 }
 
-.mali-nursery-body,
-.mali-product-body {
-  padding: 17px;
+.mali-nursery-body {
+  padding: 12px 14px;
 }
 
 .mali-nursery-title-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 8px;
+  margin-bottom: 6px;
 }
 
-.mali-nursery-title-row h3,
-.mali-product-title {
+.mali-nursery-title-row h3 {
+  min-width: 0;
   margin: 0;
   color: #173c2c;
   font-size: 1rem;
+  overflow-wrap: anywhere;
 }
 
 .mali-verified-check {
-  display: grid;
-  flex: 0 0 24px;
-  width: 24px;
-  height: 24px;
-  place-items: center;
-  border-radius: 50%;
-  background: #e4f4e9;
-  color: #087147;
+  flex: 0 0 auto;
+  color: #15803d;
+  font-size: .85rem;
   font-weight: 800;
+  white-space: nowrap;
 }
 
 .mali-nursery-description {
   display: -webkit-box;
-  min-height: 40px;
+  min-height: 38px;
   overflow: hidden;
-  margin: 11px 0;
-  color: #6a7e70;
+  margin: 8px 0;
+  color: #52685d;
   font-size: .82rem;
-  line-height: 1.5;
+  line-height: 1.45;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
 }
 
-.mali-maps-link,
-.mali-nursery-city {
+.mali-maps-link {
   display: block;
-  margin-top: 11px;
-  color: #087147;
-  font-size: .8rem;
-  font-weight: 700;
+  margin: 8px 0 4px;
+  color: #0e4d2e;
+  font-size: .82rem;
+  font-weight: 600;
+  text-decoration: none;
 }
 
 .mali-nursery-city {
-  margin-bottom: 0;
-  color: #6a7e70;
-  font-weight: 500;
+  margin: 6px 0 0;
+  color: #52685d;
+  font-size: .82rem;
+}
+
+.mali-products-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 205px), 1fr));
+  gap: 16px;
+}
+
+.mali-product-card {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  padding: 12px;
+  border: 1px solid #e2ece6;
+  border-radius: 14px;
+  background: #fff;
+}
+
+.mali-product-img-wrap {
+  display: flex;
+  height: 155px;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  margin-bottom: 10px;
+  border-radius: 10px;
+  background: #f8faf9;
+}
+
+.mali-product-img-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
 
 .mali-product-category {
-  margin: 0 0 7px;
-  color: #528167;
+  margin: 0 0 5px;
+  color: #4a765d;
   font-size: .72rem;
-  font-weight: 800;
-  letter-spacing: .07em;
+  font-weight: 700;
   text-transform: uppercase;
 }
 
 .mali-product-title {
-  min-height: 40px;
-  line-height: 1.35;
+  min-height: 2.45em;
+  margin: 0 0 4px;
+  color: #173c2c;
+  font-size: .94rem;
+  font-weight: 700;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
 }
 
 .mali-product-vendor {
-  margin: 8px 0 12px;
-  color: #738378;
-  font-size: .78rem;
+  min-height: 1.25em;
+  margin: 3px 0 8px;
+  color: #667b6e;
+  font-size: .77rem;
 }
 
 .mali-price-row {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  margin: 14px 0;
+  gap: 8px;
+  margin: auto 0 10px;
+  font-size: .98rem;
 }
 
 .mali-price-row strong {
-  color: #075d3e;
-  font-size: 1.08rem;
+  color: #0e4d2e;
 }
 
 .mali-price-row span {
-  color: #78877d;
+  color: #617468;
   font-size: .74rem;
-}
-
-.mali-cart-btn:disabled {
-  background: #a8b8ad;
-  cursor: not-allowed;
 }
 
 .mali-toast {
   position: fixed;
-  right: 20px;
-  bottom: 20px;
+  right: 16px;
+  bottom: 16px;
   z-index: 1100;
-  max-width: min(420px, calc(100% - 40px));
-  padding: 13px 17px;
-  border-radius: 11px;
-  background: #075d3e;
+  max-width: min(420px, calc(100vw - 32px));
+  padding: 12px 18px;
+  border-radius: 10px;
+  background: #0e4d2e;
   color: #fff;
   box-shadow: 0 12px 30px rgba(6, 55, 37, .22);
-  font-size: .9rem;
+  font-weight: 600;
 }
 
 .mali-home-footer {
-  padding: 23px 0;
+  padding: 20px 0;
   border-top: 1px solid #dfe9e1;
   background: #fff;
 }
@@ -499,13 +577,467 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 18px;
-  color: #718177;
+  gap: 12px;
+  color: #52685d;
   font-size: .82rem;
 }
 
 .mali-home-footer .mali-brand-logo {
+  color: #0e4d2e;
   font-size: 1.2rem;
+}
+
+.mali-home-footer .mali-logo-icon {
+  background: #e8f4ec;
+}
+
+.mali-modal-open {
+  overflow: hidden;
+}
+
+.mali-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow-y: auto;
+  padding: 16px;
+  background: rgba(10, 25, 18, .65);
+}
+
+.mali-modal-card {
+  width: min(920px, 100%);
+  max-height: min(92vh, 900px);
+  overflow-y: auto;
+  padding: clamp(18px, 4vw, 28px);
+  border: 1px solid #e2ece6;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, .25);
+}
+
+.mali-modal-card.checkout-wide {
+  width: min(1040px, 100%);
+  max-width: 1040px;
+}
+
+.mali-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.mali-modal-header h2 {
+  margin: 0;
+  color: #123d2b;
+  font-size: clamp(1.25rem, 4vw, 1.8rem);
+}
+
+.mali-modal-title-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.mali-modal-title-group h2 {
+  margin: 0;
+}
+
+.mali-muted-subtitle {
+  margin: 5px 0 0;
+  color: #617468;
+  font-size: .88rem;
+}
+
+.mali-verified-pill {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #dcfce7;
+  color: #15803d;
+  font-size: .78rem;
+  font-weight: 700;
+}
+
+.mali-close-btn {
+  display: grid;
+  flex: 0 0 38px;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: #f1f5f2;
+  color: #193d2b;
+  cursor: pointer;
+  font-size: 1.45rem;
+}
+
+.mali-close-btn:disabled {
+  cursor: not-allowed;
+  opacity: .6;
+}
+
+.mali-package-fieldset,
+.mali-payment-methods {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.mali-package-fieldset legend,
+.mali-payment-methods legend,
+.mali-section-label {
+  display: block;
+  margin-bottom: 8px;
+  padding: 0;
+  color: #243d2f;
+  font-size: .9rem;
+  font-weight: 700;
+}
+
+.mali-pkg-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 8px 0 18px;
+}
+
+.mali-pkg-card {
+  position: relative;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid #dce8df;
+  border-radius: 12px;
+  background: #fff;
+  cursor: pointer;
+}
+
+.mali-pkg-card.selected {
+  border-color: #0e4d2e;
+  background: #f0f8f3;
+}
+
+.mali-pkg-card:focus-within {
+  outline: 3px solid rgba(14, 77, 46, .2);
+  outline-offset: 2px;
+}
+
+.mali-pkg-title,
+.mali-pkg-sub {
+  display: block;
+}
+
+.mali-pkg-title {
+  color: #163023;
+  font-weight: 700;
+}
+
+.mali-pkg-sub {
+  margin-top: 3px;
+  color: #64776c;
+  font-size: .78rem;
+}
+
+.mali-pkg-price {
+  display: block;
+  margin-top: 10px;
+  color: #0e4d2e;
+  font-size: .88rem;
+  font-weight: 700;
+}
+
+.mali-best-value-tag {
+  position: absolute;
+  top: -9px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #0e4d2e;
+  color: #fff;
+  font-size: .68rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.mali-booking-split,
+.mali-checkout-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 18px;
+}
+
+.mali-booking-split {
+  margin-top: 18px;
+}
+
+.mali-features-col,
+.mali-form-col,
+.mali-cart-panel,
+.mali-form-panel {
+  min-width: 0;
+}
+
+.mali-checklist {
+  display: grid;
+  gap: 7px;
+  margin: 8px 0 14px;
+  padding: 0;
+  color: #40594a;
+  font-size: .88rem;
+  list-style: none;
+}
+
+.mali-checklist li::before {
+  margin-right: 7px;
+  color: #15803d;
+  content: "✓";
+  font-weight: 800;
+}
+
+.mali-guarantee-box,
+.mali-escrow-box,
+.mali-summary-box {
+  margin-bottom: 12px;
+  padding: 12px;
+  border: 1px solid #e0ebe3;
+  border-radius: 12px;
+  background: #f1f7f4;
+}
+
+.mali-guarantee-box {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.mali-guarantee-box p {
+  margin: 5px 0 0;
+  color: #52685d;
+  font-size: .84rem;
+  line-height: 1.5;
+}
+
+.mali-shield-icon {
+  display: grid;
+  flex: 0 0 28px;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  border-radius: 50%;
+  background: #dcfce7;
+  color: #15803d;
+  font-weight: 800;
+}
+
+.mali-escrow-title,
+.mali-summary-box h4 {
+  margin: 0 0 8px;
+  color: #243d2f;
+  font-weight: 700;
+}
+
+.mali-escrow-amount {
+  margin-bottom: 6px;
+  color: #0e4d2e;
+  font-weight: 700;
+}
+
+.mali-escrow-box small,
+.mali-summary-box small {
+  color: #52685d;
+  font-size: .78rem;
+  line-height: 1.45;
+}
+
+.mali-input,
+.mali-textarea {
+  display: block;
+  width: 100%;
+  min-height: 42px;
+  margin-bottom: 10px;
+  padding: 9px 12px;
+  border: 1px solid #cbd9cf;
+  border-radius: 8px;
+  background: #fff;
+  color: #163023;
+  font: inherit;
+  font-size: .92rem;
+}
+
+.mali-input:focus,
+.mali-textarea:focus {
+  border-color: #16834b;
+  outline: 3px solid rgba(22, 131, 75, .14);
+}
+
+.mali-textarea {
+  resize: vertical;
+}
+
+.mali-cart-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 8px 0;
+  border-bottom: 1px solid #e2ece6;
+}
+
+.mali-cart-row img {
+  flex: 0 0 48px;
+  width: 48px;
+  height: 48px;
+  border-radius: 8px;
+  background: #f1f7f4;
+  object-fit: cover;
+}
+
+.mali-cart-info {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  gap: 4px;
+  color: #243d2f;
+  font-size: .86rem;
+}
+
+.mali-cart-info strong {
+  overflow-wrap: anywhere;
+}
+
+.mali-cart-info span,
+.mali-empty-msg {
+  color: #52685d;
+}
+
+.mali-trash-btn {
+  flex: 0 0 auto;
+  padding: 6px 9px;
+  border: 1px solid #e2c8c4;
+  border-radius: 7px;
+  background: #fff;
+  color: #a12e23;
+  cursor: pointer;
+  font: inherit;
+  font-size: .78rem;
+}
+
+.mali-trash-btn:disabled {
+  cursor: not-allowed;
+  opacity: .6;
+}
+
+.mali-summary-line {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 7px;
+  color: #40594a;
+  font-size: .88rem;
+}
+
+.mali-summary-line.total {
+  padding-top: 8px;
+  border-top: 1px solid #cbd9cf;
+  color: #122f20;
+  font-weight: 800;
+}
+
+.mali-error-text {
+  margin: 8px 0;
+  color: #b42318;
+  font-size: .88rem;
+}
+
+.mali-payment-methods {
+  margin: 14px 0;
+}
+
+.mali-pay-option {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 8px 0;
+  color: #40594a;
+  font-size: .88rem;
+}
+
+.mali-pay-option input {
+  accent-color: #0e4d2e;
+}
+
+.mali-wallet-instructions {
+  display: grid;
+  gap: 5px;
+  margin: 10px 0;
+  padding: 11px;
+  border: 1px solid #d6e8db;
+  border-radius: 9px;
+  background: #f1f8f3;
+  color: #40594a;
+  font-size: .82rem;
+  overflow-wrap: anywhere;
+}
+
+.mali-wallet-instructions strong {
+  color: #163023;
+}
+
+.mali-payment-note {
+  display: block;
+  margin: 0 0 10px;
+  color: #52685d;
+  font-size: .78rem;
+  line-height: 1.45;
+}
+
+.mali-order-success {
+  max-width: 650px;
+  margin: 24px auto 8px;
+  padding: clamp(18px, 4vw, 32px);
+  border: 1px solid #dce9df;
+  border-radius: 14px;
+  background: #f1f8f3;
+  color: #40594a;
+  line-height: 1.55;
+}
+
+.mali-order-success h3 {
+  margin: 0 0 12px;
+  color: #123d2b;
+}
+
+.mali-order-success .mali-primary-btn {
+  margin-top: 10px;
+}
+
+.marketplace-guest-checkout {
+  width: 100%;
+  min-height: 42px;
+  margin: 10px 0 16px;
+  padding: 10px 14px;
+  border: 1px solid #0e4d2e;
+  border-radius: 8px;
+  background: #fff;
+  color: #0e4d2e;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+}
+
+.marketplace-guest-checkout:hover {
+  background: #f1f8f3;
+}
+
+.mali-home-footer {
+  margin-top: auto;
 }
 
 .mali-sr-only {
@@ -514,65 +1046,60 @@
   height: 1px;
   overflow: hidden;
   clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
   clip-path: inset(50%);
+  white-space: nowrap;
 }
 
-@media (max-width: 900px) {
+@media (min-width: 700px) {
   .mali-nav-inner {
-    grid-template-columns: auto minmax(140px, 1fr) auto;
+    flex-wrap: nowrap;
     gap: 14px;
   }
 
-  .mali-doctor-pill {
-    display: none;
-  }
-
-  .mali-nurseries-grid,
-  .mali-products-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 640px) {
-  .mali-container {
-    width: min(100% - 28px, 520px);
-  }
-
-  .mali-nav-inner {
-    grid-template-columns: auto 1fr auto;
-    min-height: 66px;
-  }
-
-  .mali-brand-logo {
-    gap: 6px;
-    font-size: 1.2rem;
-  }
-
-  .mali-logo-icon {
-    width: 33px;
-    height: 33px;
-  }
-
   .mali-search-bar {
-    grid-column: 1 / -1;
-    grid-row: 2;
-    margin-bottom: 12px;
+    order: 2;
+    flex: 1 1 auto;
+    margin: 0 auto;
   }
 
   .mali-nav-actions {
-    grid-column: 3;
-    grid-row: 1;
-    gap: 5px;
+    order: 3;
   }
 
+  .mali-main-content {
+    padding-top: 32px;
+    padding-bottom: 64px;
+  }
+
+  .mali-section {
+    margin-bottom: 42px;
+  }
+}
+
+@media (max-width: 900px) {
+  .mali-doctor-pill {
+    display: none;
+  }
+}
+
+@media (max-width: 768px) {
+  .mali-booking-split,
+  .mali-checkout-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .mali-pkg-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 560px) {
   .mali-login-link {
     display: none;
   }
 
   .mali-account-link {
-    width: 38px;
-    min-height: 38px;
+    width: 40px;
     padding: 0;
   }
 
@@ -582,40 +1109,12 @@
 
   .mali-join-btn {
     min-height: 38px;
-    padding: 0 9px;
-    font-size: .76rem;
-  }
-
-  .mali-promo-inner {
-    flex-wrap: wrap;
-    gap: 5px 10px;
-    padding: 8px 0;
-    font-size: .68rem;
+    padding: 0 10px;
+    font-size: .78rem;
   }
 
   .mali-section-header {
     align-items: flex-start;
-    flex-direction: column;
-    gap: 10px;
-  }
-
-  .mali-gardeners-strip {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 11px;
-  }
-
-  .mali-gardener-avatar-card {
-    padding: 16px 10px 12px;
-  }
-
-  .mali-nurseries-grid,
-  .mali-products-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .mali-nursery-cover,
-  .mali-product-img-wrap {
-    height: 205px;
   }
 
   .mali-home-footer > .mali-container {
@@ -624,11 +1123,52 @@
   }
 }
 
+@media (max-width: 380px) {
+  .mali-container {
+    padding-right: 12px;
+    padding-left: 12px;
+  }
+
+  .mali-nav-inner {
+    gap: 10px;
+  }
+
+  .mali-brand-logo {
+    gap: 6px;
+    font-size: 1.25rem;
+  }
+
+  .mali-nav-actions {
+    gap: 5px;
+  }
+
+  .mali-gardener-avatar-card {
+    flex-basis: 118px;
+  }
+
+  .mali-modal-backdrop {
+    align-items: flex-start;
+    padding: 8px;
+  }
+
+  .mali-modal-card {
+    max-height: calc(100vh - 16px);
+    padding: 16px 12px;
+    border-radius: 14px;
+  }
+
+  .mali-cart-row {
+    gap: 7px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .mali-nursery-cover img,
-  .mali-product-img-wrap img,
-  .mali-hire-btn,
-  .mali-cart-btn {
-    transition: none;
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: .01ms !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
   }
 }
