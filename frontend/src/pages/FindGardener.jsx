@@ -8,8 +8,7 @@ import {
   FiScissors,
   FiHome,
   FiCalendar,
-  FiArrowRight,
-  FiChat
+  FiArrowRight
 } from 'react-icons/fi'
 import '../App.css'
 import { api } from '../lib/api'

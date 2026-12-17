@@ -7,8 +7,7 @@ import {
   FiClock,
   FiCamera,
   FiMessageCircle,
-  FiArrowRight,
-  FiChat
+  FiArrowRight
 } from 'react-icons/fi'
 import '../App.css'
 import { api } from '../lib/api'
