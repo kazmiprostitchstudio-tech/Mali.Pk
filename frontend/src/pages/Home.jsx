@@ -4,6 +4,7 @@ import { api } from '../lib/api'
 import { useAuth } from '../context/authContext'
 import HireMaliModal from '../components/HireMaliModal'
 import GuestCheckoutModal from '../components/GuestCheckoutModal'
+import { formatPhoneNumber, openWhatsAppChat } from '../utils/whatsapp'
 import './Home.css'
 
 const CART_KEY = 'malli.cart'
@@ -299,6 +300,15 @@ function Home() {
                     <button type="button" className="mali-hire-btn" onClick={() => setSelectedGardener(gardener)}>
                       Hire Mali
                     </button>
+                    {gardener.provider?.whatsappNumber && (
+                      <button type="button" className="whatsapp-btn" onClick={(e) => {
+                        e.stopPropagation()
+                        const formattedNumber = formatPhoneNumber(gardener.provider.whatsappNumber)
+                        openWhatsAppChat(formattedNumber, 'gardener', gardener.fullName)
+                      }}>
+                        Chat
+                      </button>
+                    )}
                   </article>
                 )
               })}
@@ -345,6 +355,15 @@ function Home() {
                         View on Google Maps
                       </a>
                       {city && <p className="mali-nursery-city">📌 {city}</p>}
+                      {nursery.provider?.whatsappNumber && (
+                        <button type="button" className="whatsapp-btn" onClick={(e) => {
+                          e.stopPropagation()
+                          const formattedNumber = formatPhoneNumber(nursery.provider.whatsappNumber)
+                          openWhatsAppChat(formattedNumber, 'nurseryvendor', nursery.fullName)
+                        }}>
+                          Chat
+                        </button>
+                      )}
                     </div>
                   </article>
                 )

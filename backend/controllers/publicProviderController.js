@@ -57,6 +57,7 @@ export async function listPublicProviders(req, res) {
       name: user.fullName,
       fullName: user.fullName,
       role: user.role,
+      whatsappNumber: profile.whatsappNumber || user.whatsappNumber || '',
       businessName: profile.businessName || (isNursery ? profile.qualification : '') || '',
       city: profile.city || user.city || '',
       avatar: profile.avatar || profile.profilePhoto || '',

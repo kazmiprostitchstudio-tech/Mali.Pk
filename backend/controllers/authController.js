@@ -36,7 +36,13 @@ function issueTokens(res, user, rememberMe = true) {
 }
 
 export async function register(req, res) {
-  const { fullName, email, phone, password, role } = req.body;
+  const { fullName, email, phone, whatsappNumber, whatsappSameAsContact, password, role, city, serviceAreas, experience, hourlyRate, specialties, qualification, university, specialization, consultationFee, nurseryName, nurseryAddress, categories, cnicNumber, licenseNumber, documentUrl } = req.body;
+  const userRole = role || 'customer';
+  const validRoles = ['customer', 'gardener', 'plantdoctor', 'nurseryvendor', 'admin'];
+  if (!validRoles.includes(userRole)) {
+    throw new ApiError(400, `Invalid role. Must be one of: ${validRoles.join(', ')}`);
+  }
+  // Validate required fields
   if (
     typeof fullName !== 'string' || !fullName.trim() ||
     typeof email !== 'string' || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) ||
@@ -44,12 +50,43 @@ export async function register(req, res) {
   ) {
     throw new ApiError(400, 'Name, valid email and a password of at least 8 characters are required.');
   }
-  const userRole = role || 'customer';
-  const validRoles = ['customer', 'gardener', 'plantdoctor', 'nurseryvendor', 'admin'];
-  if (!validRoles.includes(userRole)) {
-    throw new ApiError(400, `Invalid role. Must be one of: ${validRoles.join(', ')}`);
-  }
-  const user = await User.create({ fullName, email, phone, password, role: userRole });
+  // Set approval status based on role
+  const approvalConfig = {
+    customer: { isApproved: true, verificationStatus: 'approved' },
+    gardener: { isApproved: false, verificationStatus: 'pending' },
+    plantdoctor: { isApproved: false, verificationStatus: 'pending' },
+    nurseryvendor: { isApproved: false, verificationStatus: 'pending' },
+    admin: { isApproved: true, verificationStatus: 'approved' }
+  };
+  const approvalStatus = approvalConfig[userRole];
+  // Build user object with all fields
+  const userData = {
+    fullName,
+    email,
+    phone,
+    password,
+    role: userRole,
+    isApproved: approvalStatus.isApproved,
+    verificationStatus: approvalStatus.verificationStatus,
+    whatsappNumber: whatsappNumber || '',
+    whatsappSameAsContact: whatsappSameAsContact || false,
+    city: city || '',
+    serviceAreas: serviceAreas || '',
+    experience: experience || '',
+    hourlyRate: hourlyRate || 0,
+    specialties: specialties || '',
+    qualification: qualification || '',
+    university: university || '',
+    specialization: specialization || '',
+    consultationFee: consultationFee || 0,
+    nurseryName: nurseryName || '',
+    nurseryAddress: nurseryAddress || '',
+    categories: categories || '',
+    cnicNumber: cnicNumber || '',
+    licenseNumber: licenseNumber || '',
+    documentUrl: documentUrl || ''
+  };
+  const user = await User.create(userData);
   const accessToken = await issueTokens(res, user, req.body.rememberMe !== false);
   return apiResponse(res, 201, { user: publicUser(user), accessToken }, 'Account created.');
 }
@@ -133,7 +170,7 @@ export async function updateMe(req, res) {
     }
   }
   if (req.body.provider && ['gardener', 'plantdoctor', 'nurseryvendor'].includes(user.role)) {
-    const providerKeys = ['city', 'experience', 'qualification', 'specialization', 'description', 'available'];
+    const providerKeys = ['city', 'experience', 'qualification', 'specialization', 'description', 'available', 'whatsappNumber'];
     for (const key of providerKeys) {
       if (req.body.provider[key] !== undefined) user.provider[key] = req.body.provider[key];
     }

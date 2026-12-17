@@ -7,11 +7,13 @@ import {
   FiClock,
   FiCamera,
   FiMessageCircle,
-  FiArrowRight
+  FiArrowRight,
+  FiChat
 } from 'react-icons/fi'
 import '../App.css'
 import { api } from '../lib/api'
 import { useAuth } from '../context/authContext'
+import { formatPhoneNumber, getWhatsAppLink, openWhatsAppChat } from '../utils/whatsapp'
 
 function PlantDoctors() {
   const { user } = useAuth()
@@ -125,6 +127,15 @@ function PlantDoctors() {
                   <div className="doctor-card-footer">
                     <strong>Contact for fees</strong>
                     <Link to={`/request-service?type=consultation&providerId=${doctor._id}`}>Consult Now <FiArrowRight /></Link>
+                    {doctor.provider?.whatsappNumber && (
+                      <button type="button" className="whatsapp-btn" onClick={(e) => {
+                        e.stopPropagation()
+                        const formattedNumber = formatPhoneNumber(doctor.provider.whatsappNumber)
+                        openWhatsAppChat(formattedNumber, 'plantdoctor', doctor.fullName)
+                      }}>
+                        <FiChat /> Chat
+                      </button>
+                    )}
                     {user && <Link to={`/messages/${doctor._id}`}>Message</Link>}
                   </div>
                 </div>

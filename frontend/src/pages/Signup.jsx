@@ -24,25 +24,168 @@ function Signup() {
     fullName: '',
     email: '',
     phone: '',
+    whatsappNumber: '',
+    whatsappSameAsContact: false,
     password: '',
     confirmPassword: ''
   })
   const [agreeTerms, setAgreeTerms] = useState(false)
   const [message, setMessage] = useState('')
   const [submitting, setSubmitting] = useState(false)
+  const [selectedRole, setSelectedRole] = useState('customer')
 
   const handleChange = (e) => {
+    const name = e.target.name
+    const value = e.target.value
     setFormData({
       ...formData,
-      [e.target.name]: e.target.value
+      [name]: name === 'whatsappSameAsContact' ? value === 'true' : value
     })
   }
 
-  const [selectedRole, setSelectedRole] = useState('customer')
+  const roleConfigs = {
+    customer: {
+      title: 'Customer Registration',
+      eyebrow: 'FAST & SIMPLE REGISTRATION',
+      description: 'Create your Mali.pk customer account and discover a smarter way to care for your plants, gardens and green spaces.',
+      fields: ['fullName', 'email', 'phone'],
+      fieldLabels: {
+        fullName: 'Full Name',
+        email: 'Email Address',
+        phone: 'Contact Number'
+      },
+      placeholder: {
+        fullName: 'Enter your full name',
+        email: 'Enter your email',
+        phone: 'e.g. 03XXXXXXXXX'
+      },
+      submit: 'Create Account',
+      successRoute: '/customer-dashboard',
+      themeClass: 'customer'
+    },
+    gardener: {
+      title: 'Gardener Registration',
+      eyebrow: 'EARTHY FOREST THEME',
+      description: 'Share your gardening expertise with the Mali.pk community. Fill in your details to join our network of professional gardeners.',
+      fields: ['fullName', 'email', 'phone', 'whatsappNumber', 'whatsappSameAsContact', 'city', 'serviceAreas', 'experience', 'hourlyRate', 'specialties', 'cnicNumber', 'cnicDocument'],
+      fieldLabels: {
+        fullName: 'Full Name',
+        email: 'Email Address',
+        phone: 'Contact Number',
+        whatsappNumber: 'WhatsApp Number',
+        whatsappSameAsContact: 'Same as Contact Number',
+        city: 'City',
+        serviceAreas: 'Service Areas',
+        experience: 'Experience (Years)',
+        hourlyRate: 'Hourly Rate (PKR)',
+        specialties: 'Specialties',
+        cnicNumber: 'CNIC Number',
+        cnicDocument: 'CNIC Document'
+      },
+      placeholder: {
+        fullName: 'Enter your full name',
+        email: 'Enter your email',
+        phone: 'e.g. 03XXXXXXXXX',
+        whatsappNumber: 'Enter your WhatsApp number',
+        city: 'Enter your city',
+        serviceAreas: 'e.g. DHA, Clifton',
+        experience: 'e.g. 3',
+        hourlyRate: 'e.g. 2000',
+        specialties: 'e.g. Lawn Care, Pruning',
+        cnicNumber: 'e.g. 42101-1234567-1',
+        cnicDocument: 'Upload CNIC'
+      },
+      submit: 'Create Gardener Profile',
+      successRoute: '/provider-dashboard?tab=whatsapp',
+      themeClass: 'gardener'
+    },
+    plantdoctor: {
+      title: 'Plant Doctor Registration',
+      eyebrow: 'BOTANICAL CLINICAL THEME',
+      description: 'Register as a plant consultation expert on Mali.pk. Share your qualifications and help plant owners diagnose and treat their green friends.',
+      fields: ['fullName', 'email', 'phone', 'whatsappNumber', 'whatsappSameAsContact', 'city', 'qualification', 'university', 'specialization', 'consultationFee', 'licenseNumber', 'degreeDocument'],
+      fieldLabels: {
+        fullName: 'Full Name',
+        email: 'Email Address',
+        phone: 'Contact Number',
+        whatsappNumber: 'WhatsApp Number',
+        whatsappSameAsContact: 'Same as Contact Number',
+        city: 'City',
+        qualification: 'Qualification/Degree',
+        university: 'University/Institute',
+        specialization: 'Specialization',
+        consultationFee: 'Consultation Fee (PKR)',
+        licenseNumber: 'License/Registration Number',
+        degreeDocument: 'Degree/CNIC Document'
+      },
+      placeholder: {
+        fullName: 'Enter your full name',
+        email: 'Enter your email',
+        phone: 'e.g. 03XXXXXXXXX',
+        whatsappNumber: 'Enter your WhatsApp number',
+        city: 'Enter your city',
+        qualification: 'e.g. BSc Agriculture',
+        university: 'Enter university name',
+        specialization: 'e.g. Plant Pathology',
+        consultationFee: 'e.g. 500',
+        licenseNumber: 'e.g. PD-12345',
+        degreeDocument: 'Upload documents'
+      },
+      submit: 'Create Plant Doctor Profile',
+      successRoute: '/plant-doctor-dashboard?tab=whatsapp',
+      themeClass: 'plantdoctor'
+    },
+    nurseryvendor: {
+      title: 'Nursery Vendor Registration',
+      eyebrow: 'WARM BOTANICAL GOLD THEME',
+      description: 'Become a nursery vendor on Mali.pk. List your plants and connect with customers looking for greenery.',
+      fields: ['fullName', 'email', 'phone', 'whatsappNumber', 'whatsappSameAsContact', 'nurseryName', 'city', 'nurseryAddress', 'categories'],
+      fieldLabels: {
+        fullName: 'Full Name',
+        email: 'Email Address',
+        phone: 'Contact Number',
+        whatsappNumber: 'WhatsApp Number',
+        whatsappSameAsContact: 'Same as Contact Number',
+        nurseryName: 'Nursery/Shop Name',
+        city: 'City',
+        nurseryAddress: 'Complete Nursery Address',
+        categories: 'Plant Categories'
+      },
+      placeholder: {
+        fullName: 'Enter your full name',
+        email: 'Enter your email',
+        phone: 'e.g. 03XXXXXXXXX',
+        whatsappNumber: 'Enter your WhatsApp number',
+        nurseryName: 'Enter nursery name',
+        city: 'Enter your city',
+        nurseryAddress: 'Enter full address',
+        categories: 'e.g. Flowering Plants, Succulents'
+      },
+      submit: 'Create Nursery Vendor Profile',
+      successRoute: '/provider-dashboard?tab=whatsapp',
+      themeClass: 'nurseryvendor'
+    }
+  }
+
+  const config = roleConfigs[selectedRole] || roleConfigs.customer
 
   const handleSubmit = async (e) => {
     e.preventDefault()
     setMessage('')
+
+    // Validate required fields based on role
+    for (const field of config.fields) {
+      if (field === 'whatsappNumber' || field === 'whatsappSameAsContact') {
+        if (field === 'whatsappSameAsContact') continue
+        if (!formData.whatsappNumber) {
+          setMessage(`Please enter your WhatsApp number.`)
+          return
+        }
+      } else if (!formData[field]) {
+        setMessage(`Please fill in ${field}.`)
+        return
+      }
+    }
 
     if (formData.password.length < 8) {
       setMessage('Password must be at least 8 characters long.')
@@ -61,32 +204,27 @@ function Signup() {
 
     setSubmitting(true)
     try {
-      await signUp({
+      // Build signup payload with all role-specific fields
+      const signupPayload = {
         fullName: formData.fullName,
         email: formData.email,
         phone: formData.phone,
         password: formData.password,
-        role: selectedRole
-      })
-      // Route based on selected role
-      const roleMap = {
-  // Add WhatsApp redirect for providers if available
-  gardener: '/provider-dashboard?tab=whatsapp',
-  plantdoctor: '/plant-doctor-dashboard?tab=whatsapp',
-  nurseryvendor: '/provider-dashboard?tab=whatsapp',
-
-  // Add WhatsApp redirect for providers if available
-  gardener: '/provider-dashboard?tab=whatsapp',
-  plantdoctor: '/plant-doctor-dashboard?tab=whatsapp',
-  nurseryvendor: '/provider-dashboard?tab=whatsapp',
-
-        customer: '/customer-dashboard',
-        gardener: '/provider-dashboard',
-        plantdoctor: '/plant-doctor-dashboard',
-        nurseryvendor: '/provider-dashboard',
-        admin: '/'
+        role: selectedRole,
+        whatsappNumber: formData.whatsappNumber,
+        whatsappSameAsContact: formData.whatsappSameAsContact
       }
-      navigate(roleMap[selectedRole] || '/customer-dashboard', { replace: true })
+
+      // Add role-specific fields
+      config.fields.forEach(field => {
+        if (field !== 'whatsappNumber' && field !== 'whatsappSameAsContact' && field !== 'password' && field !== 'confirmPassword') {
+          signupPayload[field] = formData[field] || ''
+        }
+      })
+
+      await signUp(signupPayload)
+      // Route based on selected role
+      navigate(config.successRoute || '/customer-dashboard', { replace: true })
     } catch (error) {
       setMessage(error.message)
     } finally {
@@ -142,25 +280,33 @@ function Signup() {
           <div className="auth-role-selection" style={{ marginBottom: '20px', textAlign: 'left' }}>
             <span style={{ marginRight: '10px', fontWeight: '500' }}>Role:</span>
             <div style={{ display: 'inline-flex', gap: '10px' }}>
-              {['customer', 'gardener', 'plantdoctor', 'nurseryvendor'].map((r) => (
-                <button
-                  key={r}
-                  type="button"
-                  style={{
-                    padding: '6px 12px',
-                    border: `1px solid ${selectedRole === r ? '#2563eb' : '#ddd'}`,
-                    borderRadius: '4px',
-                    background: selectedRole === r ? '#2563eb' : 'white',
-                    color: selectedRole === r ? 'white' : '#333',
-                    fontSize: '12px',
-                    cursor: 'pointer',
-                    transition: 'all 0.2s'
-                  }}
-                  onClick={() => setSelectedRole(r)}
-                >
-                  {r.charAt(0).toUpperCase() + r.slice(1)}
-                </button>
-              ))}
+              {['customer', 'gardener', 'plantdoctor', 'nurseryvendor'].map((r) => {
+                const isSelected = selectedRole === r
+                // Emerald Green palette - no blue buttons
+                const emeraldDark = '#1a5f44'
+                const emeraldLight = '#38a56f'
+                const textColor = '#f0fdf4'
+                const borderColor = '#d1e8dd'
+                return (
+                  <button
+                    key={r}
+                    type="button"
+                    style={{
+                      padding: '6px 12px',
+                      border: `1px solid ${isSelected ? emeraldDark : borderColor}`,
+                      borderRadius: '4px',
+                      background: isSelected ? emeraldDark : 'white',
+                      color: isSelected ? textColor : '#333',
+                      fontSize: '12px',
+                      cursor: 'pointer',
+                      transition: 'all 0.2s'
+                    }}
+                    onClick={() => setSelectedRole(r)}
+                  >
+                    {r.charAt(0).toUpperCase() + r.slice(1)}
+                  </button>
+                )
+              })}
             </div>
           </div>
 

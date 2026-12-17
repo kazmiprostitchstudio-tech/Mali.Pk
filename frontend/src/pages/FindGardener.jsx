@@ -8,11 +8,13 @@ import {
   FiScissors,
   FiHome,
   FiCalendar,
-  FiArrowRight
+  FiArrowRight,
+  FiChat
 } from 'react-icons/fi'
 import '../App.css'
 import { api } from '../lib/api'
 import HireMaliModal from '../components/HireMaliModal'
+import { formatPhoneNumber, getWhatsAppLink, openWhatsAppChat } from '../utils/whatsapp'
 
 function FindGardener() {
   const [selectedGardener, setSelectedGardener] = useState(null)
@@ -149,6 +151,15 @@ function FindGardener() {
                     }}>
                       Book Now <FiArrowRight />
                     </button>
+                    {gardener.provider?.whatsappNumber && (
+                      <button type="button" className="whatsapp-btn" onClick={(e) => {
+                        e.stopPropagation()
+                        const formattedNumber = formatPhoneNumber(gardener.provider.whatsappNumber)
+                        openWhatsAppChat(formattedNumber, 'gardener', gardener.fullName)
+                      }}>
+                        <FiChat /> Chat
+                      </button>
+                    )}
                     <Link to={`/messages/${gardener._id}`}>Message</Link>
                   </div>
                 </div>
