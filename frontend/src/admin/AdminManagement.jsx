@@ -1,5 +1,10 @@
-import { useEffect, useMemo, useState } from 'react';
-import { useParams, useSearchParams } from 'react-router-dom';
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react';
+
 import {
   FiCheck,
   FiEdit2,
@@ -9,9 +14,17 @@ import {
   FiRefreshCw,
   FiSearch,
   FiUnlock,
-  FiX
+  FiX,
 } from 'react-icons/fi';
-import { api, jsonBody } from '../lib/api';
+import {
+  useParams,
+  useSearchParams,
+} from 'react-router-dom';
+
+import {
+  api,
+  jsonBody,
+} from '../lib/api';
 
 const userRoles = {
   customer: 'Customers',
@@ -31,27 +44,89 @@ const config = {
   payments: { title: 'Payment review', description: 'Verify manual transfers and monitor Safepay payments confirmed by signed webhooks.' }
 };
 
-const titleCase = (value = '') => value.replace(/-/g, ' ').replace(/\b\w/g, (letter) => letter.toUpperCase());
-const dateLabel = (value) => value ? new Date(value).toLocaleDateString() : '—';
+const titleCase = (value = '') => String(value).replace(/-/g, ' ').replace(/\b\w/g, (letter) => letter.toUpperCase());
+
+const dateLabel = (value) => {
+  if (!value) return '—';
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? '—' : date.toLocaleDateString();
+};
+
+const dateTimeLabel = (value) => {
+  if (!value) return '—';
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? '—' : date.toLocaleString();
+};
+
 const moneyLabel = (value) => `Rs. ${Number(value || 0).toLocaleString()}`;
+
+function safeUrl(value) {
+  if (!value || typeof value !== 'string') return '';
+  if (value.startsWith('/')) return value;
+  try {
+    const parsed = new URL(value);
+    return parsed.protocol === 'https:' || parsed.protocol === 'http:' ? parsed.href : '';
+  } catch {
+    return '';
+  }
+}
+
+function getApprovalLabel(item) {
+  if (item.role === 'customer' || item.role === 'admin') return item.role === 'admin' ? 'Admin' : 'Active user';
+  const appStatus = item.provider?.applicationStatus;
+  if (item.isApproved || appStatus === 'approved') return item.isVerified ? 'verified' : 'approved';
+  return appStatus || 'pending';
+}
 
 function AdminManagement() {
   const { section } = useParams();
   const [searchParams] = useSearchParams();
   const role = searchParams.get('role');
   const pageConfig = config[section];
+  const filterScope = `${section || ''}:${role || ''}`;
+
+  const [scope, setScope] = useState(filterScope);
   const [loadResult, setLoadResult] = useState({ key: '', data: null, error: '' });
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState('');
   const [actionError, setActionError] = useState('');
   const [notice, setNotice] = useState('');
-  const [busyId, setBusyId] = useState('');
+  const [busyState, setBusyState] = useState({ rowId: '', key: '' });
   const [editingProduct, setEditingProduct] = useState(null);
   const [productForm, setProductForm] = useState(null);
   const [productFiles, setProductFiles] = useState([]);
   const [productFileError, setProductFileError] = useState('');
   const [savingProduct, setSavingProduct] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
+
+  if (scope !== filterScope) {
+    setScope(filterScope);
+    setPage(1);
+    setSearch('');
+    setActionError('');
+    setNotice('');
+    setEditingProduct(null);
+    setProductForm(null);
+    setProductFiles([]);
+    setProductFileError('');
+  }
+
+  const closeProductModal = useCallback(() => {
+    setEditingProduct(null);
+    setProductForm(null);
+    setProductFiles([]);
+    setProductFileError('');
+    setActionError('');
+  }, []);
+
+  useEffect(() => {
+    if (!productForm) return undefined;
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape' && !savingProduct) closeProductModal();
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [closeProductModal, productForm, savingProduct]);
 
   const endpoint = useMemo(() => {
     if (section === 'users') return `/admin/users?role=${encodeURIComponent(role || '')}&page=${page}&limit=50`;
@@ -68,12 +143,13 @@ function AdminManagement() {
   const requestKey = `${endpoint || ''}:${reloadKey}`;
   const loading = loadResult.key !== requestKey;
   const items = useMemo(
-    () => loadResult.key === requestKey ? loadResult.data?.items || [] : [],
+    () => (loadResult.key === requestKey ? loadResult.data?.items || [] : []),
     [loadResult, requestKey]
   );
   const pages = loadResult.key === requestKey ? loadResult.data?.pages || 1 : 1;
   const total = loadResult.key === requestKey ? loadResult.data?.total ?? items.length : 0;
-  const error = actionError || (loadResult.key === requestKey ? loadResult.error : '');
+  const listError = loadResult.key === requestKey ? loadResult.error : '';
+  const bannerError = !productForm ? (actionError || listError) : listError;
 
   useEffect(() => {
     let active = true;
@@ -90,44 +166,80 @@ function AdminManagement() {
     return items.filter((item) => JSON.stringify(item).toLowerCase().includes(query));
   }, [items, search]);
 
-  const runAction = async (item, path, body, successMessage) => {
-    setBusyId(String(item._id));
+  const runAction = async (item, actionKey, path, body, successMessage) => {
+    const rowId = String(item._id || item.reference);
+    setBusyState({ rowId, key: `${rowId}:${actionKey}` });
     setActionError('');
     setNotice('');
     try {
       await api(path, { method: 'PATCH', body: jsonBody(body) });
       setNotice(successMessage);
       setReloadKey((key) => key + 1);
-    } catch (actionError) {
-      setActionError(actionError.message);
+    } catch (err) {
+      setActionError(err.message);
     } finally {
-      setBusyId('');
+      setBusyState({ rowId: '', key: '' });
     }
   };
 
-  const reviewApplication = (item, status) => runAction(
-    item,
-    `/admin/applications/${encodeURIComponent(item.reference)}`,
-    { status },
-    `Application ${status}.`
-  );
+  const reviewApplication = (item, status) => {
+    let reason = '';
+    if (status === 'rejected') {
+      const response = window.prompt('Optional rejection reason (Cancel to abort):', '');
+      if (response === null) return;
+      reason = response.trim();
+    }
+    const payload = reason ? { status, reason } : { status };
+    runAction(
+      item,
+      status,
+      `/admin/applications/${encodeURIComponent(item.reference)}`,
+      payload,
+      `Application ${status}.`
+    );
+  };
 
   const updateStatus = (item, path, status, message) => {
-    if (status) runAction(item, path, { status }, message);
+    if (status) runAction(item, 'status', path, { status }, message);
+  };
+
+  const startAddingProduct = () => {
+    setEditingProduct(null);
+    setProductForm({
+      name: '',
+      category: '',
+      description: '',
+      price: '',
+      stock: '',
+      images: [],
+      isMasterCatalog: false
+    });
+    setProductFiles([]);
+    setProductFileError('');
+    setActionError('');
   };
 
   const startEditingProduct = (product) => {
     setEditingProduct(product);
     setProductForm({
-      name: product.name,
-      category: product.category,
-      description: product.description,
-      price: String(product.price),
-      stock: String(product.stock),
-      images: product.images || []
+      name: product.name || '',
+      category: product.category || '',
+      description: product.description || '',
+      price: String(product.price ?? ''),
+      stock: String(product.stock ?? ''),
+      images: Array.isArray(product.images) ? product.images : [],
+      isMasterCatalog: product.isMasterCatalog === true
     });
     setProductFiles([]);
     setProductFileError('');
+    setActionError('');
+  };
+
+  const removeExistingImage = (imageUrl) => {
+    setProductForm((current) => current ? ({
+      ...current,
+      images: current.images.filter((url) => url !== imageUrl)
+    }) : current);
   };
 
   const saveProduct = async (event) => {
@@ -146,40 +258,33 @@ function AdminManagement() {
         const upload = new FormData();
         productFiles.forEach((file) => upload.append('images', file));
         const uploaded = await api('/products/images', { method: 'POST', body: upload });
-        images = [...images, ...uploaded.images];
+        images = [...images, ...(uploaded.images || [])];
       }
+      const payload = {
+        name: productForm.name.trim(),
+        category: productForm.category.trim(),
+        description: productForm.description.trim(),
+        price: Number(productForm.price),
+        stock: Number(productForm.stock),
+        images
+      };
       if (editingProduct) {
-        // Update existing product
         await api(`/products/${editingProduct._id}`, {
           method: 'PATCH',
-          body: jsonBody({
-            name: productForm.name.trim(),
-            category: productForm.category.trim(),
-            description: productForm.description.trim(),
-            price: Number(productForm.price),
-            stock: Number(productForm.stock),
-            images
-          })
+          body: jsonBody(payload)
         });
       } else {
-        // Add new product
         await api('/products', {
           method: 'POST',
           body: jsonBody({
-            name: productForm.name.trim(),
-            category: productForm.category.trim(),
-            description: productForm.description.trim(),
-            price: Number(productForm.price),
-            stock: Number(productForm.stock),
-            images,
+            ...payload,
             isMasterCatalog: productForm.isMasterCatalog === true
           })
         });
       }
-      setEditingProduct(null);
-      setProductForm(null);
-      setProductFiles([]);
-      setNotice(editingProduct ? 'Product details saved.' : 'Product added.');
+      const wasEditing = Boolean(editingProduct);
+      closeProductModal();
+      setNotice(wasEditing ? 'Product details saved.' : 'Product added.');
       setReloadKey((key) => key + 1);
     } catch (saveError) {
       setActionError(saveError.message);
@@ -188,7 +293,9 @@ function AdminManagement() {
     }
   };
 
-  if (!pageConfig) return <div className="management-page"><div className="state-card error-state">This management section does not exist.</div></div>;
+  if (!pageConfig) {
+    return <div className="management-page"><div className="state-card error-state">This management section does not exist.</div></div>;
+  }
 
   const pageTitle = section === 'users' && userRoles[role] ? userRoles[role] : pageConfig.title;
 
@@ -220,25 +327,14 @@ function AdminManagement() {
           <FiRefreshCw className={loading ? 'spinning' : ''} />
           Refresh
         </button>
-        <button className="editor-save" onClick={() => {
-        setEditingProduct(null);
-        setProductForm({
-          name: '',
-          category: '',
-          description: '',
-          price: '',
-          stock: '',
-          images: [],
-          isMasterCatalog: false
-        });
-        setProductFiles([]);
-        setProductFileError('');
-      }} title="Add product">
-          <FiPlus size={18} /> Add product
-        </button>
+        {section === 'products' && (
+          <button className="editor-save" onClick={startAddingProduct} title="Add product">
+            <FiPlus size={18} /> Add product
+          </button>
+        )}
       </div>
 
-      {error && <div className="notice error-notice" role="alert">{error}</div>}
+      {bannerError && <div className="notice error-notice" role="alert">{bannerError}</div>}
       {notice && <div className="notice success-notice" role="status">{notice}</div>}
 
       <div className="management-table-card">
@@ -255,32 +351,39 @@ function AdminManagement() {
             <table className="management-table">
               <thead><tr>{renderHeaders(section)}</tr></thead>
               <tbody>
-                {filteredItems.map((item) => (
-                  <tr key={item._id || item.reference}>
-                    {renderCells(section, item, {
-                      busy: busyId === String(item._id),
-                      onReview: (status) => reviewApplication(item, status),
-                      onUserStatus: () => runAction(
-                        item,
-                        `/admin/users/${item._id}/status`,
-                        { isActive: item.isActive === false },
-                        item.isActive === false ? 'Account enabled.' : 'Account disabled.'
-                      ),
-                      onProductStatus: () => runAction(
-                        item,
-                        `/admin/products/${item._id}/status`,
-                        { isActive: item.isActive === false },
-                        item.isActive === false ? 'Product is now visible.' : 'Product hidden from the marketplace.'
-                      ),
-                      onEditProduct: () => startEditingProduct(item),
-                      onOrderStatus: (status) => updateStatus(item, `/orders/${item._id}/status`, status, 'Order status updated.'),
-                      onBookingStatus: (status) => updateStatus(item, `/bookings/${item._id}`, status, 'Booking status updated.'),
-                      onComplaintStatus: (status) => updateStatus(item, `/admin/complaints/${item._id}`, status, 'Complaint status updated.'),
-                      onMessageStatus: (status) => updateStatus(item, `/admin/contact-messages/${item._id}`, status, 'Message status updated.'),
-                      onPaymentReview: (status) => updateStatus(item, `/admin/payments/${item._id}/status`, status, `Payment marked ${status}.`)
-                    })}
-                  </tr>
-                ))}
+                {filteredItems.map((item) => {
+                  const rowId = String(item._id || item.reference);
+                  return (
+                    <tr key={rowId}>
+                      {renderCells(section, item, {
+                        rowId,
+                        isRowBusy: busyState.rowId === rowId,
+                        busyKey: busyState.key,
+                        onReview: (status) => reviewApplication(item, status),
+                        onUserStatus: () => runAction(
+                          item,
+                          'access',
+                          `/admin/users/${item._id}/status`,
+                          { isActive: item.isActive === false },
+                          item.isActive === false ? 'Account enabled.' : 'Account disabled.'
+                        ),
+                        onProductStatus: () => runAction(
+                          item,
+                          'visibility',
+                          `/admin/products/${item._id}/status`,
+                          { isActive: item.isActive === false },
+                          item.isActive === false ? 'Product is now visible.' : 'Product hidden from the marketplace.'
+                        ),
+                        onEditProduct: () => startEditingProduct(item),
+                        onOrderStatus: (status) => updateStatus(item, `/orders/${item._id}/status`, status, 'Order status updated.'),
+                        onBookingStatus: (status) => updateStatus(item, `/bookings/${item._id}`, status, 'Booking status updated.'),
+                        onComplaintStatus: (status) => updateStatus(item, `/admin/complaints/${item._id}`, status, 'Complaint status updated.'),
+                        onMessageStatus: (status) => updateStatus(item, `/admin/contact-messages/${item._id}`, status, 'Message status updated.'),
+                        onPaymentReview: (status) => updateStatus(item, `/admin/payments/${item._id}/status`, status, `Payment marked ${status}.`)
+                      })}
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
@@ -297,15 +400,15 @@ function AdminManagement() {
         </div>
       )}
 
-      { productForm && (
-        <div className="modal-backdrop" role="presentation">
-          <section className="product-editor" role="dialog" aria-modal="true" aria-labelledby="product-editor-title">
+      {productForm && (
+        <div className="modal-backdrop" role="presentation" onClick={() => { if (!savingProduct) closeProductModal(); }}>
+          <section className="product-editor" role="dialog" aria-modal="true" aria-labelledby="product-editor-title" onClick={(event) => event.stopPropagation()}>
             <div className="editor-heading">
-              <div><p className="eyebrow">MARKETPLACE / PRODUCT DETAILS</p><h2 id="product-editor-title">Edit product</h2></div>
-              <button type="button" className="editor-close" onClick={() => {
-        setEditingProduct(null);
-        setProductForm(null);
-      }} aria-label="Close product editor">×</button>
+              <div>
+                <p className="eyebrow">{editingProduct ? 'MARKETPLACE / EDIT PRODUCT' : 'MARKETPLACE / NEW PRODUCT'}</p>
+                <h2 id="product-editor-title">{editingProduct ? 'Edit product' : 'Add product'}</h2>
+              </div>
+              <button type="button" className="editor-close" onClick={closeProductModal} disabled={savingProduct} aria-label="Close product editor">×</button>
             </div>
             <form onSubmit={saveProduct}>
               <label>Product name<input required maxLength="160" value={productForm.name} onChange={(event) => setProductForm({ ...productForm, name: event.target.value })} /></label>
@@ -325,6 +428,23 @@ function AdminManagement() {
                   Add to Universal Master Catalog
                 </label>
               )}
+              {productForm.images.length > 0 && (
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginBottom: '12px' }}>
+                  {productForm.images.map((imageUrl) => (
+                    <div key={imageUrl} style={{ position: 'relative', width: '64px', height: '64px' }}>
+                      <img src={imageUrl} alt="Product" style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: '6px' }} />
+                      <button
+                        type="button"
+                        onClick={() => removeExistingImage(imageUrl)}
+                        aria-label="Remove image"
+                        style={{ position: 'absolute', top: '-6px', right: '-6px', width: '20px', height: '20px', borderRadius: '50%', border: 'none', background: '#b91c1c', color: '#fff', cursor: 'pointer', lineHeight: 1 }}
+                      >
+                        ×
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
               <label>Product images
                 <input type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={(event) => {
                   const files = Array.from(event.target.files || []);
@@ -341,7 +461,7 @@ function AdminManagement() {
               {productFileError && <p className="form-error" role="alert">{productFileError}</p>}
               {actionError && <p className="form-error" role="alert">{actionError}</p>}
               <div className="editor-actions">
-                <button type="button" className="quiet-button" onClick={() => setEditingProduct(null)}>Cancel</button>
+                <button type="button" className="quiet-button" onClick={closeProductModal} disabled={savingProduct}>Cancel</button>
                 <button type="submit" className="editor-save" disabled={savingProduct}>{savingProduct ? 'Saving…' : 'Save product'}</button>
               </div>
             </form>
@@ -354,8 +474,8 @@ function AdminManagement() {
 
 function renderHeaders(section) {
   const headers = {
-    users: ['Account', 'Role', 'City', 'Joined', 'Access'],
-    applications: ['Applicant', 'Professional role', 'Location', 'Submitted', 'Review'],
+    users: ['Account', 'Role', 'Contact / WhatsApp', 'City', 'Verification', 'Joined', 'Access'],
+    applications: ['Applicant', 'Professional role', 'Contact / Location', 'Credentials / Docs', 'Submitted', 'Review'],
     products: ['Product', 'Vendor', 'Price / stock', 'Added', 'Visibility'],
     orders: ['Order', 'Customer', 'Items', 'Total', 'Placed', 'Status'],
     bookings: ['Service', 'Customer / provider', 'Scheduled', 'Status'],
@@ -381,39 +501,62 @@ function StatusSelect({ value, options, onChange, disabled }) {
 }
 
 function renderCells(section, item, actions) {
-  const button = (label, className, icon, onClick) => (
-    <button className={`row-action ${className}`} onClick={onClick} disabled={actions.busy}>
-      {icon}{actions.busy ? 'Saving…' : label}
+  const button = (actionKey, label, className, icon, onClick) => (
+    <button
+      className={`row-action ${className}`}
+      onClick={onClick}
+      disabled={actions.isRowBusy}
+    >
+      {icon}{actions.busyKey === `${actions.rowId}:${actionKey}` ? 'Saving…' : label}
     </button>
   );
 
   if (section === 'users') {
     const active = item.isActive !== false;
+    const whatsapp = item.whatsappNumber || item.provider?.whatsappNumber || '';
     return <>
       <td><strong className="primary-cell">{item.fullName}</strong><span className="secondary-cell">{item.email}</span></td>
       <td><StatusBadge value={item.role} /></td>
+      <td>{item.phone || '—'}<span className="secondary-cell">{whatsapp ? `WA: ${whatsapp}` : 'WA: —'}</span></td>
       <td>{item.city || item.provider?.city || '—'}</td>
+      <td><StatusBadge value={getApprovalLabel(item)} /></td>
       <td>{dateLabel(item.createdAt)}</td>
-      <td>{button(active ? 'Disable' : 'Enable', active ? 'danger-action' : 'success-action', active ? <FiLock /> : <FiUnlock />, actions.onUserStatus)}</td>
+      <td>{button('access', active ? 'Disable' : 'Enable', active ? 'danger-action' : 'success-action', active ? <FiLock /> : <FiUnlock />, actions.onUserStatus)}</td>
     </>;
   }
   if (section === 'applications') {
+    const docs = Array.isArray(item.documents) ? item.documents : (item.documentUrl ? [item.documentUrl] : []);
     return <>
       <td><strong className="primary-cell">{item.fullName}</strong><span className="secondary-cell">{item.email} · {item.reference}</span></td>
       <td><StatusBadge value={item.providerType} /></td>
-      <td>{item.city || '—'}</td>
+      <td>{item.city || '—'}<span className="secondary-cell">{item.phone || '—'}{item.whatsappNumber ? ` · WA: ${item.whatsappNumber}` : ''}</span></td>
+      <td>
+        <span className="secondary-cell">{item.cnicNumber ? `CNIC: ${item.cnicNumber}` : item.licenseNumber ? `Lic: ${item.licenseNumber}` : 'No ID recorded'}</span>
+        {docs.length > 0 && (
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginTop: '4px' }}>
+            {docs.map((doc, index) => {
+              const url = safeUrl(typeof doc === 'string' ? doc : doc?.url);
+              if (!url) return null;
+              return <a key={url} href={url} target="_blank" rel="noreferrer" className="secondary-cell" style={{ textDecoration: 'underline' }}>Doc {index + 1}</a>;
+            })}
+          </div>
+        )}
+      </td>
       <td>{dateLabel(item.createdAt)}</td>
-      <td>{item.status === 'pending' ? <div className="row-actions">{button('Approve', 'success-action', <FiCheck />, () => actions.onReview('approved'))}{button('Reject', 'danger-action', <FiX />, () => actions.onReview('rejected'))}</div> : <StatusBadge value={item.status} />}</td>
+      <td>{item.status === 'pending' ? <div className="row-actions">{button('approved', 'Approve', 'success-action', <FiCheck />, () => actions.onReview('approved'))}{button('rejected', 'Reject', 'danger-action', <FiX />, () => actions.onReview('rejected'))}</div> : <StatusBadge value={item.status} />}</td>
     </>;
   }
   if (section === 'products') {
     const active = item.isActive !== false;
     return <>
-      <td><strong className="primary-cell">{item.name}</strong><span className="secondary-cell">{item.category}</span></td>
+      <td>
+        <strong className="primary-cell">{item.name}</strong>
+        <span className="secondary-cell">{item.category}{item.isMasterCatalog ? ' · Master Catalog' : ''}</span>
+      </td>
       <td>{item.vendor?.fullName || 'Unknown vendor'}<span className="secondary-cell">{item.vendor?.email || ''}</span></td>
       <td>{moneyLabel(item.price)}<span className="secondary-cell">{item.stock} in stock</span></td>
       <td>{dateLabel(item.createdAt)}</td>
-      <td><div className="row-actions">{button('Edit', 'edit-action', <FiEdit2 />, actions.onEditProduct)}{button(active ? 'Hide' : 'Publish', active ? 'danger-action' : 'success-action', active ? <FiEye /> : <FiUnlock />, actions.onProductStatus)}</div></td>
+      <td><div className="row-actions">{button('edit', 'Edit', 'edit-action', <FiEdit2 />, actions.onEditProduct)}{button('visibility', active ? 'Hide' : 'Publish', active ? 'danger-action' : 'success-action', active ? <FiEye /> : <FiUnlock />, actions.onProductStatus)}</div></td>
     </>;
   }
   if (section === 'orders') {
@@ -423,15 +566,15 @@ function renderCells(section, item, actions) {
       <td>{item.items?.map((entry) => `${entry.name} × ${entry.quantity}`).join(', ') || '—'}</td>
       <td><strong>{moneyLabel(item.total)}</strong></td>
       <td>{dateLabel(item.createdAt)}</td>
-      <td><StatusSelect value={item.status} options={['confirmed', 'processing', 'shipped', 'delivered', 'cancelled']} onChange={actions.onOrderStatus} disabled={actions.busy} /></td>
+      <td><StatusSelect value={item.status} options={['confirmed', 'processing', 'shipped', 'delivered', 'cancelled']} onChange={actions.onOrderStatus} disabled={actions.isRowBusy} /></td>
     </>;
   }
   if (section === 'bookings') {
     return <>
       <td><strong className="primary-cell">{item.service}</strong><span className="secondary-cell">{titleCase(item.serviceType)}</span></td>
       <td>{item.customer?.fullName || 'Unknown customer'}<span className="secondary-cell">Provider: {item.provider?.fullName || 'Unassigned'}</span></td>
-      <td>{new Date(item.scheduledAt).toLocaleString()}</td>
-      <td><StatusSelect value={item.status} options={['confirmed', 'in-progress', 'completed', 'cancelled']} onChange={actions.onBookingStatus} disabled={actions.busy} /></td>
+      <td>{dateTimeLabel(item.scheduledAt)}</td>
+      <td><StatusSelect value={item.status} options={['pending', 'confirmed', 'in-progress', 'completed', 'cancelled']} onChange={actions.onBookingStatus} disabled={actions.isRowBusy} /></td>
     </>;
   }
   if (section === 'complaints') {
@@ -440,7 +583,7 @@ function renderCells(section, item, actions) {
       <td>{item.customer?.fullName || 'Unknown customer'}<span className="secondary-cell">{item.customer?.email || ''}</span></td>
       <td>{item.category}</td>
       <td>{dateLabel(item.createdAt)}</td>
-      <td><StatusSelect value={item.status} options={['pending', 'in-progress', 'resolved']} onChange={actions.onComplaintStatus} disabled={actions.busy} /></td>
+      <td><StatusSelect value={item.status} options={['pending', 'in-progress', 'resolved']} onChange={actions.onComplaintStatus} disabled={actions.isRowBusy} /></td>
     </>;
   }
   if (section === 'payments') {
@@ -452,7 +595,7 @@ function renderCells(section, item, actions) {
       <td><StatusBadge value={item.method} /></td>
       <td><strong>{moneyLabel(item.amount)}</strong></td>
       <td>{item.paymentReference || '—'}</td>
-      <td>{canReview ? <div className="row-actions">{button('Verify', 'success-action', <FiCheck />, () => actions.onPaymentReview('paid'))}{button('Reject', 'danger-action', <FiX />, () => actions.onPaymentReview('failed'))}</div> : canReopen ? button('Request new reference', 'edit-action', <FiRefreshCw />, () => actions.onPaymentReview('pending')) : <StatusBadge value={item.status} />}</td>
+      <td>{canReview ? <div className="row-actions">{button('paid', 'Verify', 'success-action', <FiCheck />, () => actions.onPaymentReview('paid'))}{button('failed', 'Reject', 'danger-action', <FiX />, () => actions.onPaymentReview('failed'))}</div> : canReopen ? button('pending', 'Request new reference', 'edit-action', <FiRefreshCw />, () => actions.onPaymentReview('pending')) : <StatusBadge value={item.status} />}</td>
     </>;
   }
   return <>
@@ -460,7 +603,7 @@ function renderCells(section, item, actions) {
     <td>{item.subject}</td>
     <td><span className="message-preview">{item.message}</span></td>
     <td>{dateLabel(item.createdAt)}</td>
-    <td><StatusSelect value={item.status} options={['new', 'in-progress', 'resolved']} onChange={actions.onMessageStatus} disabled={actions.busy} /></td>
+    <td><StatusSelect value={item.status} options={['new', 'in-progress', 'resolved']} onChange={actions.onMessageStatus} disabled={actions.isRowBusy} /></td>
   </>;
 }
 
