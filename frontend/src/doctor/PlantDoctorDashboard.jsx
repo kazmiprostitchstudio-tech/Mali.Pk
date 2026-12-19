@@ -1,4 +1,3 @@
-
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api, jsonBody } from '../lib/api';
@@ -18,6 +17,36 @@ import {
     FiUsers
 } from 'react-icons/fi';
 
+const buildPatients = (items) => {
+  const patientMap = new Map();
+  for (const item of items) {
+    if (!item.customer) continue;
+    const patientId = item.customer._id || item.customer.email;
+    if (!patientId) continue;
+    const current = patientMap.get(patientId) || {
+      id: patientId,
+      name: item.customer.fullName || 'Customer',
+      email: item.customer.email || '',
+      phone: item.customer.phone || '',
+      plant: '—',
+      consultations: 0
+    };
+    current.consultations += 1;
+    if ((!current.plant || current.plant === '—') && item.plant) current.plant = item.plant;
+    patientMap.set(patientId, current);
+  }
+  return [...patientMap.values()];
+};
+
+const mergeBooking = (existing, returned, fallbackPatch) => {
+  const patch = returned || fallbackPatch || {};
+  const merged = { ...existing, ...patch };
+  if (existing.customer && (!returned?.customer || typeof returned.customer !== 'object')) {
+    merged.customer = existing.customer;
+  }
+  return merged;
+};
+
 const PlantDoctorDashboard = () => {
     const navigate = useNavigate();
     const { user, setUser, signOut } = useAuth();
@@ -32,13 +61,19 @@ const PlantDoctorDashboard = () => {
         appointmentAlerts: true,
         consultationAlerts: true
     });
+    const [notices, setNotices] = useState([]);
+    const [notice, setNotice] = useState('');
+    const [drafts, setDrafts] = useState({});
     const [doctorProfile, setDoctorProfile] = useState({
         name: '',
         email: '',
         phone: '',
+        whatsappNumber: '',
+        city: '',
         specialization: '',
         experience: '',
-        qualification: ''
+        qualification: '',
+        consultationFee: ''
     });
     const [loading, setLoading] = useState(true);
     const [requestError, setRequestError] = useState('');
@@ -47,7 +82,7 @@ const PlantDoctorDashboard = () => {
         let active = true;
         async function loadDashboard() {
             try {
-                const [accountResult, bookingResult] = await Promise.all([api('/auth/me'), api('/bookings')]);
+                const [accountResult, bookingResult, noticesResult] = await Promise.all([api('/auth/me'), api('/bookings'), api('/notifications')]);
                 if (!active) return;
                 const currentUser = accountResult.user;
                 setUser(currentUser);
@@ -55,9 +90,12 @@ const PlantDoctorDashboard = () => {
                     name: currentUser.fullName || '',
                     email: currentUser.email || '',
                     phone: currentUser.phone || '',
+                    whatsappNumber: currentUser.whatsappNumber || '',
+                    city: currentUser.city || currentUser.provider?.city || '',
                     specialization: currentUser.provider?.specialization || '',
                     experience: currentUser.provider?.experience || '',
-                    qualification: currentUser.provider?.qualification || ''
+                    qualification: currentUser.provider?.qualification || '',
+                    consultationFee: currentUser.provider?.consultationFee ?? ''
                 });
                 setDoctorSettings({
                     available: currentUser.provider?.available ?? true,
@@ -68,23 +106,10 @@ const PlantDoctorDashboard = () => {
                 const items = bookingResult.items.filter((item) => item.serviceType === 'consultation');
                 setAppointments(items);
                 setConsultations(items);
-                const patientMap = new Map();
-                for (const item of items) {
-                    if (!item.customer) continue;
-                    const patientId = item.customer._id;
-                    const current = patientMap.get(patientId) || {
-                        id: patientId,
-                        name: item.customer.fullName,
-                        email: item.customer.email,
-                        phone: item.customer.phone,
-                        plant: item.plant,
-                        consultations: 0
-                    };
-                    current.consultations += 1;
-                    if (!current.plant && item.plant) current.plant = item.plant;
-                    patientMap.set(patientId, current);
-                }
-                setPatients([...patientMap.values()]);
+                const patients = buildPatients(items);
+                setPatients(patients);
+                setNotices(noticesResult.notices || []);
+                setDrafts(draftsResult.drafts || []);
             } catch (error) {
                 if (active) setRequestError(error.message);
             } finally {
@@ -97,15 +122,18 @@ const PlantDoctorDashboard = () => {
 
     const updateBooking = async (booking, status) => {
         setRequestError('');
+        setNotice('');
         try {
-            await api(`/bookings/${booking._id}`, {
+            const result = await api(`/bookings/${booking._id}`, {
                 method: 'PATCH',
                 body: jsonBody({ status })
             });
-            const result = await api('/bookings');
-            const items = result.items.filter((item) => item.serviceType === 'consultation');
-            setAppointments(items);
-            setConsultations(items);
+            const updated = mergeBooking(booking, result?.booking, { status });
+            const nextItems = consultations.map(b => b._id === booking._id ? updated : b);
+            setAppointments(nextItems);
+            setConsultations(nextItems);
+            setPatients(buildPatients(nextItems));
+            setNotice('Booking status updated.');
         } catch (error) {
             setRequestError(error.message);
         }
@@ -113,20 +141,25 @@ const PlantDoctorDashboard = () => {
 
     const saveProfile = async () => {
         setRequestError('');
+        setNotice('');
         try {
             const result = await api('/auth/me', {
                 method: 'PATCH',
                 body: jsonBody({
                     fullName: doctorProfile.name,
                     phone: doctorProfile.phone,
+                    whatsappNumber: doctorProfile.whatsappNumber,
+                    city: doctorProfile.city,
                     provider: {
                         specialization: doctorProfile.specialization,
                         experience: doctorProfile.experience,
-                        qualification: doctorProfile.qualification
+                        qualification: doctorProfile.qualification,
+                        consultationFee: Math.max(0, Number(doctorProfile.consultationFee) || 0)
                     }
                 })
             });
-            setUser(result.user);
+            if (result?.user) setUser(result.user);
+            setNotice('Profile saved.');
         } catch (error) {
             setRequestError(error.message);
         }
@@ -134,9 +167,12 @@ const PlantDoctorDashboard = () => {
 
     const updateAvailability = async (available) => {
         setRequestError('');
+        setNotice('');
         try {
-            await api('/auth/me', { method: 'PATCH', body: jsonBody({ provider: { available } }) });
+            const result = await api('/auth/me', { method: 'PATCH', body: jsonBody({ provider: { available } }) });
+            if (result?.user) setUser(result.user);
             setDoctorSettings((settings) => ({ ...settings, available }));
+            setNotice('Availability updated.');
         } catch (error) {
             setRequestError(error.message);
         }
@@ -149,9 +185,34 @@ const PlantDoctorDashboard = () => {
             consultationAlerts: 'consultationUpdates'
         }[key];
         setRequestError('');
+        setNotice('');
         try {
-            await api('/auth/me', { method: 'PATCH', body: jsonBody({ settings: { [apiKey]: value } }) });
+            const result = await api('/auth/me', { method: 'PATCH', body: jsonBody({ settings: { [apiKey]: value } }) });
+            if (result?.user) setUser(result.user);
             setDoctorSettings((settings) => ({ ...settings, [key]: value }));
+            setNotice('Settings updated.');
+        } catch (error) {
+            setRequestError(error.message);
+        }
+    };
+
+    const saveConsultationNotes = async (booking) => {
+        setRequestError('');
+        setNotice('');
+        const draft = drafts[booking._id] || {};
+        try {
+            const result = await api(`/bookings/${booking._id}`, {
+                method: 'PATCH',
+                body: jsonBody({
+                    diagnosis: draft.diagnosis ?? booking.diagnosis,
+                    treatment: draft.treatment ?? booking.treatment
+                })
+            });
+            const updated = mergeBooking(booking, result?.booking, {});
+            const nextItems = consultations.map(b => b._id === booking._id ? updated : b);
+            setAppointments(nextItems);
+            setConsultations(nextItems);
+            setNotice('Consultation advice saved.');
         } catch (error) {
             setRequestError(error.message);
         }
@@ -164,7 +225,8 @@ const PlantDoctorDashboard = () => {
         { name: 'Consultations', icon: <FiMessageCircle /> },
         { name: 'Appointments', icon: <FiCalendar /> },
         { name: 'Patients', icon: <FiUsers /> },
-        { name: 'Settings', icon: <FiSettings /> }
+        { name: 'Settings', icon: <FiSettings /> },
+        { name: 'Notifications', icon: <FiMessageCircle /> }
     ];
 
     const stats = [
@@ -215,12 +277,7 @@ const PlantDoctorDashboard = () => {
                 </button>
             </aside>
 
-            {sidebarOpen && (
-                <div
-                    className="doctor-sidebar-overlay"
-                    onClick={() => setSidebarOpen(false)}
-                />
-            )}
+            <button className="doctor-sidebar-overlay" onClick={() => setSidebarOpen(false)} />
 
             <main className="doctor-main">
                 <header className="doctor-topbar">
@@ -244,6 +301,7 @@ const PlantDoctorDashboard = () => {
 
 {loading && <p role="status">Loading your consultations…</p>}
 {requestError && <p role="alert" className="dashboard-error">{requestError}</p>}
+{notice && <p role="status" style={{ color: '#166534', background: '#dcfce7', padding: '10px 14px', borderRadius: '8px', marginBottom: '12px' }}>{notice}</p>}
 
 {activeMenu === 'Patients' && (
   <section className="doctor-content">
@@ -257,10 +315,10 @@ const PlantDoctorDashboard = () => {
       </div>
 
       <div className="doctor-patient-list">
-        {patients.map((item) => (
+        {patients.length > 0 ? patients.map((item) => (
           <div className="doctor-patient-card" key={item.id}>
             <div className="doctor-patient-avatar">
-              {item.name.charAt(0)}
+              {(item.name || 'C').charAt(0).toUpperCase()}
             </div>
 
             <div className="doctor-patient-info">
@@ -275,7 +333,7 @@ const PlantDoctorDashboard = () => {
               <small>{item.consultations} Consultations</small>
             </div>
           </div>
-        ))}
+        )) : <p>No patients found.</p>}
       </div>
     </div>
   </section>
@@ -293,7 +351,7 @@ const PlantDoctorDashboard = () => {
       </div>
 
       <div className="doctor-appointment-list">
-        {appointments.map((item) => (
+        {appointments.length > 0 ? appointments.map((item) => (
           <div className="doctor-appointment-card" key={item._id}>
             <div className="doctor-appointment-date">
               <FiCalendar />
@@ -307,7 +365,7 @@ const PlantDoctorDashboard = () => {
             </div>
 
             <div className="doctor-appointment-actions">
-              <span className={`doctor-appointment-status ${item.status.toLowerCase()}`}>
+              <span className={`doctor-appointment-status ${(item.status || 'pending').toLowerCase().replace(/\s+/g, '-')}`}>
                 {item.status}
               </span>
 
@@ -323,90 +381,104 @@ const PlantDoctorDashboard = () => {
               </select>
             </div>
           </div>
-        ))}
+        )) : <p>No appointments found.</p>}
       </div>
     </div>
   </section>
 )}
 
-                {activeMenu === 'Consultations' && (
-                    <section className="doctor-content">
-                        <div className="doctor-overview-panel">
-                            <div className="doctor-section-heading">
-                                <div>
-                                    <h2>Patient Consultations</h2>
-                                    <p>Review and manage plant consultation requests.</p>
-                                </div>
-                                <span>{consultations.length} Requests</span>
-                            </div>
+{activeMenu === 'Consultations' && (
+  <section className="doctor-content">
+    <div className="doctor-overview-panel">
+      <div className="doctor-section-heading">
+        <div>
+          <h2>Patient Consultations</h2>
+          <p>Review and manage plant consultation requests.</p>
+        </div>
+        <span>{consultations.length} Requests</span>
+      </div>
 
-                            <div className="doctor-consultation-list">
-                                {consultations.map((item) => (
-                                    <div className="doctor-consultation-card" key={item._id}>
-                                        <div className="doctor-patient-avatar">
-                                            {(item.customer?.fullName || 'C').charAt(0)}
-                                        </div>
+      <div className="doctor-consultation-list">
+        {consultations.length > 0 ? consultations.map((item) => (
+          <div className="doctor-consultation-card" key={item._id}>
+            <div className="doctor-patient-avatar">
+              {(item.customer?.fullName || 'C').charAt(0).toUpperCase()}
+            </div>
 
-                                        <div className="doctor-consultation-info">
-                                            <h3>{item.customer?.fullName || 'Customer'}</h3>
-                                            <span>{item.plant}</span>
-                                            <p>{item.issue || item.details}</p>
-                                            <small>Submitted: {new Date(item.createdAt).toLocaleDateString()}</small>
-                                        </div>
+            <div className="doctor-consultation-info">
+              <h3>{item.customer?.fullName || 'Customer'}</h3>
+              <span>{item.plant}</span>
+              <p>{item.issue || item.details}</p>
+              {item.images?.[0] && <img src={item.images[0]} alt="Plant" style={{ width: '96px', height: '96px', objectFit: 'cover', borderRadius: '8px', margin: '8px 0' }} />}
+              <textarea
+                placeholder="Diagnosis"
+                value={drafts[item._id]?.diagnosis ?? item.diagnosis ?? ''}
+                onChange={(e) => setDrafts(prev => ({ ...prev, [item._id]: { ...(prev[item._id] || {}), diagnosis: e.target.value } }))}
+              />
+              <textarea
+                placeholder="Treatment & care instructions"
+                value={drafts[item._id]?.treatment ?? item.treatment ?? ''}
+                onChange={(e) => setDrafts(prev => ({ ...prev, [item._id]: { ...(prev[item._id] || {}), treatment: e.target.value } }))}
+              />
+              <button type="button" onClick={() => saveConsultationNotes(item)}>Save Advice</button>
+              <small>Submitted: {new Date(item.createdAt).toLocaleDateString()}</small>
+            </div>
 
-                                        <div className="doctor-consultation-actions">
-                                            <span className={`doctor-case-status ${item.status.toLowerCase().replace(' ', '-')}`}>
-                                                {item.status}
-                                            </span>
+            <div className="doctor-consultation-actions">
+              <span className={`doctor-case-status ${(item.status || 'pending').toLowerCase().replace(/\s+/g, '-')}`}>
+                {item.status}
+              </span>
 
-                                            <select
-                                                value={item.status}
-                                                onChange={(e) => updateBooking(item, e.target.value)}
-                                            >
-                                                <option value="pending">Pending</option>
-                                                <option value="in-progress">In Progress</option>
-                                                <option value="completed">Completed</option>
-                                            </select>
-                                        </div>
-                                    </div>
-                                ))}
-                            </div>
-                        </div>
-                    </section>
-                )}
+              <select
+                value={item.status}
+                onChange={(e) => updateBooking(item, e.target.value)}
+              >
+                <option value="pending">Pending</option>
+                <option value="confirmed">Confirmed</option>
+                <option value="in-progress">In Progress</option>
+                <option value="completed">Completed</option>
+                <option value="cancelled">Cancelled</option>
+              </select>
+            </div>
+          </div>
+        )) : <p>No consultation requests found.</p>}
+      </div>
+    </div>
+  </section>
+)}
 
-                {activeMenu === 'Overview' && (
-                    <section className="doctor-content">
-                        <div className="doctor-welcome">
-                            <div>
-                                <span>PLANT DOCTOR PANEL</span>
-                                <h2>Good to see you, {user?.fullName || 'Doctor'}!</h2>
-                                <p>Manage your plant consultations and help your patients.</p>
-                            </div>
-                            <div className="doctor-welcome-icon">🌿</div>
-                        </div>
+{activeMenu === 'Overview' && (
+  <section className="doctor-content">
+    <div className="doctor-welcome">
+      <div>
+        <span>PLANT DOCTOR PANEL</span>
+        <h2>Good to see you, {user?.fullName || 'Doctor'}!</h2>
+        <p>Manage your plant consultations and help your patients.</p>
+      </div>
+      <div className="doctor-welcome-icon">🌿</div>
+    </div>
 
-                        <div className="doctor-stats-grid">
-                            {stats.map((item) => (
-                                <div className="doctor-stat-card" key={item.title}>
-                                    <div className="doctor-stat-icon">{item.icon}</div>
-                                    <div>
-                                        <p>{item.title}</p>
-                                        <h3>{item.value}</h3>
-                                    </div>
-                                </div>
-                            ))}
-                        </div>
+    <div className="doctor-stats-grid">
+      {stats.map((item) => (
+        <div className="doctor-stat-card" key={item.title}>
+          <div className="doctor-stat-icon">{item.icon}</div>
+          <div>
+            <p>{item.title}</p>
+            <h3>{item.value}</h3>
+          </div>
+        </div>
+      ))}
+    </div>
 
-                        <div className="doctor-overview-panel">
-                            <h2>Dashboard Overview</h2>
-                            <p>
-                                Your plant doctor dashboard is ready. Use the sidebar to
-                                manage consultations, appointments and patient information.
-                            </p>
-                        </div>
-                    </section>
-                )}
+    <div className="doctor-overview-panel">
+      <h2>Dashboard Overview</h2>
+      <p>
+        Your plant doctor dashboard is ready. Use the sidebar to
+        manage consultations, appointments and patient information.
+      </p>
+    </div>
+  </section>
+)}
 
 {activeMenu === 'Settings' && (
   <section className="doctor-content">
@@ -466,6 +538,41 @@ const PlantDoctorDashboard = () => {
             onChange={(e) => updateDoctorSetting('consultationAlerts', e.target.checked)}
           />
         </label>
+      </div>
+    </div>
+  </section>
+)}
+
+{activeMenu === 'Notifications' && (
+  <section className="doctor-content">
+    <div className="doctor-overview-panel">
+      <div className="doctor-section-heading">
+        <div>
+          <h2>Notifications</h2>
+          <p>View and manage your notifications.</p>
+        </div>
+      </div>
+
+      <div className="doctor-notifications-list">
+        {notices.map((item) => (
+          <div className="doctor-notification-card" key={item.id}>
+            <div className="doctor-notification-icon">
+              {item.type === 'booking' ? <FiCalendar /> : <FiMessageCircle />}
+            </div>
+
+            <div className="doctor-notification-content">
+              <h3>{item.title}</h3>
+              <p>{item.message}</p>
+              <small>{new Date(item.createdAt).toLocaleDateString()}</small>
+            </div>
+
+            <div className="doctor-notification-actions">
+              <button onClick={() => setNotices((notices) => notices.filter((n) => n.id !== item.id))}>
+                Mark as Read
+              </button>
+            </div>
+          </div>
+        ))}
       </div>
     </div>
   </section>
@@ -536,24 +643,49 @@ const PlantDoctorDashboard = () => {
         </div>
 
         <div className="doctor-profile-field">
-          <label>Qualification</label>
+          <label>WhatsApp Number</label>
           <input
             type="text"
-            value={doctorProfile.qualification}
+            value={doctorProfile.whatsappNumber}
             onChange={(e) =>
-              setDoctorProfile({ ...doctorProfile, qualification: e.target.value })
+              setDoctorProfile({ ...doctorProfile, whatsappNumber: e.target.value })
             }
           />
         </div>
+
+        <div className="doctor-profile-field">
+          <label>City</label>
+          <input
+            type="text"
+            value={doctorProfile.city}
+            onChange={(e) =>
+              setDoctorProfile({ ...doctorProfile, city: e.target.value })
+            }
+          />
+        </div>
+
+        <div className="doctor-profile-field">
+          <label>Consultation Fee (PKR)</label>
+          <input
+            type="number"
+            min="0"
+            value={doctorProfile.consultationFee}
+            onChange={(e) =>
+              setDoctorProfile({ ...doctorProfile, consultationFee: e.target.value })
+            }
+          />
+        </div>
+
+        <button type="button" onClick={saveProfile}>Save Profile</button>
       </div>
-      <button type="button" onClick={saveProfile}>Save Profile</button>
     </div>
   </section>
 )}
 
-            </main>
-        </div>
-    );
-};
+<footer className="doctor-footer">
+  <p>2024 Mali.pk. All rights reserved.</p>
+</footer>
+</div>
+);
 
 export default PlantDoctorDashboard;

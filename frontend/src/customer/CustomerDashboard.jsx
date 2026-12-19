@@ -39,7 +39,44 @@ function CustomerDashboard() {
   const { user: account, setUser, signOut } = useAuth();
   const [activeMenu, setActiveMenu] = useState('Overview');
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [profile, setProfile] = useState({ fullName: '', email: '', phone: '', city: '', address: '' });
+  const [profile, setProfile] = useState({ fullName: '', email: '', phone: '', whatsappNumber: '', city: '', address: '' });
+  const [saveNotice, setSaveNotice] = useState('');
+  const [submittingComplaint, setSubmittingComplaint] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+  const normalizedQuery = searchQuery.trim().toLowerCase();
+
+  const visibleOrders = orders.filter(
+    (order) =>
+      (order.id && order.id.toLowerCase().includes(normalizedQuery)) ||
+      (order.product && order.product.toLowerCase().includes(normalizedQuery)) ||
+      (order.category && order.category.toLowerCase().includes(normalizedQuery)) ||
+      (order.status && order.status.toLowerCase().includes(normalizedQuery)) ||
+      (order.payment && order.payment.toLowerCase().includes(normalizedQuery))
+  );
+
+  const visibleBookings = bookings.filter(
+    (booking) =>
+      (booking.id && booking.id.toLowerCase().includes(normalizedQuery)) ||
+      (booking.gardener && booking.gardener.toLowerCase().includes(normalizedQuery)) ||
+      (booking.service && booking.service.toLowerCase().includes(normalizedQuery)) ||
+      (booking.status && booking.status.toLowerCase().includes(normalizedQuery))
+  );
+
+  const visibleConsultations = consultations.filter(
+    (consultation) =>
+      (consultation.id && consultation.id.toLowerCase().includes(normalizedQuery)) ||
+      (consultation.doctor && consultation.doctor.toLowerCase().includes(normalizedQuery)) ||
+      (consultation.problem && consultation.problem.toLowerCase().includes(normalizedQuery)) ||
+      (consultation.status && consultation.status.toLowerCase().includes(normalizedQuery))
+  );
+
+  const visibleWishlist = wishlist.filter(
+    (item) =>
+      (item.name && item.name.toLowerCase().includes(normalizedQuery)) ||
+      (item.category && item.category.toLowerCase().includes(normalizedQuery)) ||
+      (item.price && item.price.toLowerCase().includes(normalizedQuery))
+  );
+
   const [editProfile, setEditProfile] = useState(false);
   const [orders, setOrders] = useState([]);
   const [selectedOrder, setSelectedOrder] = useState(null);
@@ -73,10 +110,12 @@ function CustomerDashboard() {
           fullName: currentUser.fullName || '',
           email: currentUser.email || '',
           phone: currentUser.phone || '',
-          city: currentUser.provider?.city || '',
+          whatsappNumber: currentUser.whatsappNumber || '',
+          city: currentUser.city || currentUser.provider?.city || '',
           address: currentUser.address || ''
         });
         setSettings(currentUser.settings || {});
+        const paymentLabels = { 'cash-on-delivery': 'Cash on Delivery', jazzcash: 'JazzCash', easypaisa: 'Easypaisa', 'bank-transfer': 'Bank Transfer', safepay: 'Safepay' };
         setOrders(orderResult.items.map((order) => ({
           id: order._id,
           product: order.items.map((item) => item.name).join(', '),
@@ -84,7 +123,7 @@ function CustomerDashboard() {
           date: new Date(order.createdAt).toLocaleDateString('en-PK'),
           quantity: order.items.reduce((sum, item) => sum + item.quantity, 0),
           amount: `Rs. ${Number(order.total).toLocaleString('en-PK')}`,
-          payment: order.paymentMethod === 'cash-on-delivery' ? 'Cash on Delivery' : order.paymentMethod,
+          payment: paymentLabels[order.paymentMethod] || order.paymentMethod || 'Cash on Delivery',
           status: order.status
         })));
         const bookingItems = bookingResult.items;
@@ -143,19 +182,22 @@ function CustomerDashboard() {
 
   const saveProfile = async () => {
     setRequestError('');
+    setSaveNotice('');
     try {
       const result = await api('/auth/me', {
         method: 'PATCH',
-        body: jsonBody({ fullName: profile.fullName, phone: profile.phone, city: profile.city, address: profile.address })
+        body: jsonBody({ fullName: profile.fullName, phone: profile.phone, whatsappNumber: profile.whatsappNumber, city: profile.city, address: profile.address })
       });
       setProfile((prev) => ({
         ...prev,
-        fullName: result.user.fullName,
-        phone: result.user.phone,
-        city: result.user.city,
-        address: result.user.address
+        fullName: result.user.fullName ?? prev.fullName,
+        phone: result.user.phone ?? prev.phone,
+        whatsappNumber: result.user.whatsappNumber ?? prev.whatsappNumber,
+        city: result.user.city ?? prev.city,
+        address: result.user.address ?? prev.address
       }));
       setUser(result.user);
+      setSaveNotice('Profile updated.');
       setEditProfile(false);
     } catch (error) {
       setRequestError(error.message);
@@ -171,18 +213,21 @@ function CustomerDashboard() {
 
   const activities = [
     ...orders.slice(0, 3).map((order) => ({
+      key: `order-${order.id}`,
       title: `Order ${order.id.slice(-8)}`,
       detail: order.product,
       status: order.status,
       date: order.date
     })),
     ...bookings.slice(0, 3).map((booking) => ({
+      key: `booking-${booking.id}`,
       title: booking.service,
       detail: booking.gardener,
       status: booking.status,
       date: booking.date
     })),
     ...consultations.slice(0, 3).map((consultation) => ({
+      key: `consultation-${consultation.id}`,
       title: consultation.problem,
       detail: consultation.doctor,
       status: consultation.status,
@@ -270,8 +315,8 @@ function CustomerDashboard() {
       </div>
 
       <div className="customer-orders-list">
-        {consultations.length === 0 && <p>You have not requested a plant consultation yet.</p>}
-        {consultations.map((consultation) => (
+        {visibleConsultations.length === 0 && <p>No matching items found.</p>}
+        {visibleConsultations.map((consultation) => (
           <div className="customer-order-card" key={consultation.id}>
             <div className="customer-order-product-icon">
               <FiMessageCircle size={22} />
@@ -284,7 +329,7 @@ function CustomerDashboard() {
             </div>
 
             <div className="customer-order-actions">
-              <span className={`customer-order-status ${consultation.status.toLowerCase().replace(' ', '-')}`}>
+              <span className={`customer-order-status ${(consultation.status || 'unknown').toLowerCase().replace(/\s+/g, '-')}`}>
                 {consultation.status}
               </span>
 
@@ -386,7 +431,8 @@ if (activeMenu === 'Plant Consultations' && selectedConsultation) {
         ) : (
           <div className="customer-orders-list">
             {bookings.length === 0 && <p>No gardener bookings yet. Find a professional and request a service.</p>}
-            {bookings.map((booking) => (
+            {visibleBookings.length === 0 && <p>No matching items found.</p>}
+            {visibleBookings.map((booking) => (
               <div className="customer-order-card" key={booking.id}>
                 <div className="customer-order-product-icon">
                   <FiCalendar />
@@ -404,7 +450,7 @@ if (activeMenu === 'Plant Consultations' && selectedConsultation) {
                   <small>Service Charges</small>
                 </div>
 
-                <span className={`customer-order-status ${booking.status.toLowerCase()}`}>
+                <span className={`customer-order-status ${(booking.status || 'unknown').toLowerCase().replace(/\s+/g, '-')}`}>
                   {booking.status}
                 </span>
 
@@ -521,7 +567,7 @@ if (activeMenu === 'Complaints & Support') {
                   <span>{item.category}</span>
                   <h4>{item.subject}</h4>
                 </div>
-                <span className={`customer-complaint-status ${item.status.toLowerCase().replace(' ', '-')}`}>
+                <span className={`customer-complaint-status ${(item.status || 'unknown').toLowerCase().replace(/\s+/g, '-')}`}>
                   {item.status}
                 </span>
               </div>
@@ -619,7 +665,8 @@ if (activeMenu === 'Wishlist') {
           </div>
         ) : (
           <div className="customer-wishlist-grid">
-            {wishlist.map((item) => (
+            {visibleWishlist.length === 0 && <p>No matching items found.</p>}
+            {visibleWishlist.map((item) => (
               <div className="customer-wishlist-card" key={item.id}>
                 <img src={item.image} alt={item.name} />
 
@@ -688,7 +735,8 @@ if (activeMenu === 'My Orders') {
         ) : (
           <div className="customer-orders-list">
             {orders.length === 0 && <p>You have not placed any orders yet. Visit the marketplace to explore products.</p>}
-            {orders.map((order) => (
+            {visibleOrders.length === 0 && <p>No matching items found.</p>}
+            {visibleOrders.map((order) => (
               <div className="customer-order-card" key={order.id}>
                 <div className="customer-order-product-icon">
                   <FiFeather />
@@ -706,7 +754,7 @@ if (activeMenu === 'My Orders') {
                   <small>{order.payment}</small>
                 </div>
 
-                <span className={`customer-order-status ${order.status.toLowerCase()}`}>
+                <span className={`customer-order-status ${(order.status || 'unknown').toLowerCase().replace(/\s+/g, '-')}`}>
                   {order.status}
                 </span>
 
@@ -791,6 +839,17 @@ if (activeMenu === 'My Orders') {
           />
         </div>
 
+        <div>
+          <label>WhatsApp Number</label>
+          <input
+            name="whatsappNumber"
+            value={profile.whatsappNumber}
+            onChange={handleProfileChange}
+            placeholder="03XX-XXXXXXX"
+            disabled={!editProfile}
+          />
+        </div>
+
         <div className="customer-profile-full">
           <label>Address</label>
           <textarea
@@ -862,14 +921,14 @@ if (activeMenu === 'My Orders') {
 
             <div className="customer-activity-list">
               {activities.map((item) => (
-                <div className="customer-activity-item" key={item.title}>
+                <div className="customer-activity-item" key={item.key}>
                   <span className="customer-activity-icon"><FiFeather /></span>
                   <div className="customer-activity-info">
                     <h3>{item.title}</h3>
                     <p>{item.detail}</p>
                     <span>{item.date}</span>
                   </div>
-                  <span className={`customer-status ${item.status.toLowerCase()}`}>
+                  <span className={`customer-status ${(item.status || 'unknown').toLowerCase().replace(/\s+/g, '-')}`}>
                     {item.status}
                   </span>
                 </div>
@@ -961,7 +1020,9 @@ if (activeMenu === 'My Orders') {
           <button className="customer-mobile-menu" onClick={() => setSidebarOpen(true)}><FiMenu /></button>
           <div className="customer-search">
             <FiSearch />
-            <input type="text" placeholder="Search dashboard..." />
+            <input type="text" placeholder="Search dashboard..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)} />
           </div>
           <div className="customer-topbar-right">
             <button className="customer-notification-button" onClick={() => setActiveMenu('Notifications')}>
@@ -977,6 +1038,7 @@ if (activeMenu === 'My Orders') {
         <div className="customer-dashboard-content">
           {loading && <p role="status">Loading your account data…</p>}
           {requestError && <p role="alert" className="dashboard-error">{requestError}</p>}
+          {saveNotice && <p role="status" style={{ color: '#166534', background: '#dcfce7', padding: '10px 14px', borderRadius: '8px', marginBottom: '12px' }}>{saveNotice}</p>}
           {renderContent()}
         </div>
       </main>

@@ -14,7 +14,7 @@ function isManualPayment(methodId) {
 
 export default function GuestCheckoutModal({
   cart,
-  paymentMethods,
+  paymentMethods = [],
   paymentMethodsLoading,
   paymentMethodsError = '',
   onRemoveItem,
@@ -26,6 +26,15 @@ export default function GuestCheckoutModal({
   const [city, setCity] = useState('')
   const [address, setAddress] = useState('')
   const [paymentMethod, setPaymentMethod] = useState('cash-on-delivery')
+
+  // Clear transaction reference when payment method changes
+  useEffect(() => {
+    if (isManualPayment(paymentMethod)) {
+      // keep transactionRef as is for manual payment methods
+    } else {
+      setTransactionRef('')
+    }
+  }, [paymentMethod])
   const [transactionRef, setTransactionRef] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const [orderResult, setOrderResult] = useState(null)
@@ -207,10 +216,8 @@ export default function GuestCheckoutModal({
               />
 
               <label htmlFor="guest-city">City</label>
-              <select id="guest-city" className="mali-input" value={city} onChange={(event) => setCity(event.target.value)} required>
-                <option value="">Select city</option>
-                {PK_CITIES.map((option) => <option key={option} value={option}>{option}</option>)}
-              </select>
+              <input id="guest-city" list="guest-city-options" className="mali-input" value={city} onChange={(event) => setCity(event.target.value)} required minLength={2} maxLength={80} autoComplete="address-level2" placeholder="Enter or select your city" />
+              <datalist id="guest-city-options">{PK_CITIES.map((option) => <option key={option} value={option} />)}</datalist>
 
               <label htmlFor="guest-address">Full address</label>
               <input
@@ -236,7 +243,7 @@ export default function GuestCheckoutModal({
                       name="guest-payment-method"
                       value={method.id}
                       checked={selectedMethod?.id === method.id}
-                      onChange={() => setPaymentMethod(method.id)}
+                      onChange={() => { setPaymentMethod(method.id); setTransactionRef('') }}
                     />
                     <span>{method.label}</span>
                   </label>

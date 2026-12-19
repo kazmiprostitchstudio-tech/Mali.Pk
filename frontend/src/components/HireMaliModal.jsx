@@ -23,6 +23,17 @@ function getMinimumDateTime() {
 
 export default function HireMaliModal({ gardener, onClose, onSuccess }) {
   const [selectedPkg, setSelectedPkg] = useState('monthly')
+
+  // Auto-select first package with rate > 0 when gardener changes
+  useEffect(() => {
+    if (!gardener) return
+    for (const pkg of PACKAGES) {
+      if (getRate(gardener, pkg.rateKey) > 0) {
+        setSelectedPkg(pkg.id)
+        break
+      }
+    }
+  }, [gardener])
   const [scheduledDate, setScheduledDate] = useState('')
   const [notes, setNotes] = useState('')
   const [loading, setLoading] = useState(false)
@@ -76,6 +87,7 @@ export default function HireMaliModal({ gardener, onClose, onSuccess }) {
         body: jsonBody({
           providerId: gardener._id,
           serviceType: 'gardener',
+          packageType: activePkg.id,
           service: `${activePkg.title} gardening service`,
           scheduledAt: new Date(scheduledDate).toISOString(),
           details: notes,
