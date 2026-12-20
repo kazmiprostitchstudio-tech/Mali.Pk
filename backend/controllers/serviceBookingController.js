@@ -16,7 +16,7 @@ export async function listBookings(req, res) {
 }
 
 export async function createBooking(req, res) {
-  const { providerId, serviceType, service, plant, issue, details, scheduledAt, images } = req.body;
+  const { providerId, serviceType, service, plant, issue, details, scheduledAt, images, packageType } = req.body;
   if (!['gardener', 'consultation'].includes(serviceType) || !service || !scheduledAt) {
     throw new ApiError(400, 'Service type, service name and scheduled date are required.');
   }
@@ -34,6 +34,14 @@ export async function createBooking(req, res) {
     });
     if (!provider) throw new ApiError(404, 'The selected professional is unavailable.');
   }
+
+  let price = 0;
+  if (serviceType === 'gardener' && provider) {
+    const rateField = { hourly: 'hourlyRate', daily: 'dailyRate', monthly: 'monthlyRate' }[packageType];
+    const rateValue = rateField ? provider.provider[rateField] : 0;
+    if (Number.isFinite(rateValue) && rateValue > 0) price = rateValue;
+  }
+
   const booking = await Booking.create({
     customer: req.user.id,
     provider: provider?.id || null,
@@ -43,7 +51,8 @@ export async function createBooking(req, res) {
     issue,
     details,
     images,
-    scheduledAt: date
+    scheduledAt: date,
+    price
   });
   if (provider) await createNotification(req, {
     recipient: provider.id,

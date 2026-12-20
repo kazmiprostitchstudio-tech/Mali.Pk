@@ -7,6 +7,7 @@ import { isAllowedAdmin } from '../utils/adminAccess.js';
 import {
   hashToken,
   refreshCookieOptions,
+  clearRefreshCookieOptions,
   signAccessToken,
   signRefreshToken
 } from '../utils/generateToken.js';
@@ -38,7 +39,7 @@ function issueTokens(res, user, rememberMe = true) {
 export async function register(req, res) {
   const { fullName, email, phone, whatsappNumber, whatsappSameAsContact, password, role, city, serviceAreas, experience, hourlyRate, specialties, qualification, university, specialization, consultationFee, nurseryName, nurseryAddress, categories, cnicNumber, licenseNumber, documentUrl } = req.body;
   const userRole = role || 'customer';
-  const validRoles = ['customer', 'gardener', 'plantdoctor', 'nurseryvendor', 'admin'];
+  const validRoles = ['customer', 'gardener', 'plantdoctor', 'nurseryvendor'];
   if (!validRoles.includes(userRole)) {
     throw new ApiError(400, `Invalid role. Must be one of: ${validRoles.join(', ')}`);
   }
@@ -146,7 +147,7 @@ export async function logout(req, res) {
       await user.save();
     }
   }
-  res.clearCookie('refreshToken', { ...refreshCookieOptions(), maxAge: undefined });
+  res.clearCookie('refreshToken', { ...clearRefreshCookieOptions(), maxAge: undefined });
   return apiResponse(res, 200, null, 'Signed out.');
 }
 
@@ -228,6 +229,6 @@ export async function resetPassword(req, res) {
   user.refreshTokenHash = undefined;
   user.authVersion = (user.authVersion || 0) + 1;
   await user.save();
-  res.clearCookie('refreshToken', { ...refreshCookieOptions(), maxAge: undefined });
+  res.clearCookie('refreshToken', { ...clearRefreshCookieOptions(), maxAge: undefined });
   return apiResponse(res, 200, null, 'Password updated. Please sign in.');
 }

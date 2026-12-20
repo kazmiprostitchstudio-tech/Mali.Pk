@@ -132,7 +132,7 @@ function PlantDoctors() {
                         const formattedNumber = formatPhoneNumber(doctor.provider.whatsappNumber)
                         openWhatsAppChat(formattedNumber, 'plantdoctor', doctor.fullName)
                       }}>
-                        <FiChat /> Chat
+                        <FiMessageCircle /> Chat
                       </button>
                     )}
                     {user && <Link to={`/messages/${doctor._id}`}>Message</Link>}

@@ -8,7 +8,8 @@ import {
   FiScissors,
   FiHome,
   FiCalendar,
-  FiArrowRight
+  FiArrowRight,
+  FiMessageCircle
 } from 'react-icons/fi'
 import '../App.css'
 import { api } from '../lib/api'
@@ -156,7 +157,7 @@ function FindGardener() {
                         const formattedNumber = formatPhoneNumber(gardener.provider.whatsappNumber)
                         openWhatsAppChat(formattedNumber, 'gardener', gardener.fullName)
                       }}>
-                        <FiChat /> Chat
+                        <FiMessageCircle /> Chat
                       </button>
                     )}
                     <Link to={`/messages/${gardener._id}`}>Message</Link>

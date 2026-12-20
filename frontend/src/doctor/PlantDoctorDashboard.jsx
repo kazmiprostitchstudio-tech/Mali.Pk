@@ -299,6 +299,7 @@ const PlantDoctorDashboard = () => {
                     </div>
                 </header>
 
+                <div className="doctor-main-content">
 {loading && <p role="status">Loading your consultations…</p>}
 {requestError && <p role="alert" className="dashboard-error">{requestError}</p>}
 {notice && <p role="status" style={{ color: '#166534', background: '#dcfce7', padding: '10px 14px', borderRadius: '8px', marginBottom: '12px' }}>{notice}</p>}
@@ -682,10 +683,14 @@ const PlantDoctorDashboard = () => {
   </section>
 )}
 
+</div>
+
 <footer className="doctor-footer">
   <p>2024 Mali.pk. All rights reserved.</p>
 </footer>
+</main>
 </div>
 );
+};
 
 export default PlantDoctorDashboard;
